@@ -187,7 +187,7 @@ ipcMain.handle('comp:scan',async(e,list)=>{const res=[];
 
 // ---- AI workers (Anthropic API with web search) ----
 // One entry point for every AI worker. Works with free providers (Gemini, Groq, OpenRouter, local Ollama) and paid ones (Anthropic, OpenAI).
-const PROV={anthropic:{m:'claude-sonnet-5-5'},gemini:{m:'gemini-2.5-flash'},groq:{m:'llama-3.3-70b-versatile',base:'https://api.groq.com/openai/v1'},openrouter:{m:'meta-llama/llama-3.3-70b-instruct:free',base:'https://openrouter.ai/api/v1'},openai:{m:'gpt-4o-mini',base:'https://api.openai.com/v1'},custom:{m:'llama3.1',base:'http://localhost:11434/v1'}};
+const PROV={anthropic:{m:'claude-sonnet-5-5'},gemini:{m:'gemini-2.5-flash'},grok:{m:'grok-4.7',base:'https://api.x.ai/v1'},groq:{m:'llama-3.3-70b-versatile',base:'https://api.groq.com/openai/v1'},openrouter:{m:'meta-llama/llama-3.3-70b-instruct:free',base:'https://openrouter.ai/api/v1'},openai:{m:'gpt-4o-mini',base:'https://api.openai.com/v1'},custom:{m:'llama3.1',base:'http://localhost:11434/v1'}};
 const UA={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36'};
 async function ddg(q){try{const r=await net.fetch('https://html.duckduckgo.com/html/?q='+cp(q),{headers:UA}),h=await r.text(),out=[],re=/<a[^>]+class="result__a"[^>]+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>[\s\S]*?<a[^>]+class="result__snippet"[^>]*>([\s\S]*?)<\/a>/g;let m;
   const cl=t=>t.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&#x27;|&quot;/g,"'").replace(/\s+/g,' ').trim();
