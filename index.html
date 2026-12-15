@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DeepLook</title>
+<style>
+:root{--bg:#f4f6f9;--sf:#fff;--sf2:#eef1f6;--bd:#d9dee8;--tx:#161b25;--mu:#69728a;--ac:#4c8dff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b0e13;--sf:#12161d;--sf2:#1a1f29;--bd:#252b37;--tx:#e8ecf2;--mu:#8a93a5}}
+:root[data-theme=dark]{--bg:#0b0e13;--sf:#12161d;--sf2:#1a1f29;--bd:#252b37;--tx:#e8ecf2;--mu:#8a93a5}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--tx);font:var(--fs,14px)/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+#app{display:flex;height:100%}
+nav{width:190px;background:var(--sf);border-right:1px solid var(--bd);padding:14px 10px;display:flex;flex-direction:column;gap:4px;flex:none}
+nav h1{font-size:15px;margin:0 6px 12px;color:var(--ac)}
+nav button{all:unset;cursor:pointer;padding:9px 10px;border-radius:8px;color:var(--mu);display:flex;gap:10px}
+nav button:hover{background:var(--sf2)}
+nav button.on{background:color-mix(in srgb,var(--ac) 18%,transparent);color:var(--ac)}
+main{flex:1;min-width:0;display:flex;flex-direction:column}
+header{padding:16px 22px 0}
+header h2{margin:0 0 10px;font-size:20px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--bd);overflow-x:auto}
+.tabs button{all:unset;cursor:pointer;padding:8px 14px;color:var(--mu);border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--ac);border-color:var(--ac)}
+#body{flex:1;overflow:auto;padding:18px 22px}
+input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{background:var(--sf2);border:1px solid var(--bd);border-radius:8px;padding:7px 10px;min-width:0}
+textarea{resize:vertical;min-height:54px;width:100%}
+.b{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:7px 14px;cursor:pointer}
+.b.g{background:var(--sf2);color:var(--tx);border:1px solid var(--bd)}
+.mu,small{color:var(--mu)}
+.add{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.add input,.add select{flex:1;min-width:140px}
+.add textarea{flex:2;height:38px;min-height:38px;min-width:200px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:12px;position:relative;display:flex;flex-direction:column;gap:6px}
+.card input,.card textarea,.card select{background:transparent;border-color:transparent}
+.card :is(input,textarea,select):is(:hover,:focus){border-color:var(--bd)}
+.card input:first-of-type{font-weight:600;padding-right:26px}
+.card img{width:100%;border-radius:8px;aspect-ratio:16/9;object-fit:cover}
+.card a{color:var(--ac);font-size:12px;padding:0 10px}
+.x{background:none;border:0;color:var(--mu);cursor:pointer;font-size:18px}
+.card .x{position:absolute;top:6px;right:8px;z-index:1}
+.note{padding:10px 12px;border:1px dashed var(--bd);border-radius:10px;color:var(--mu);margin-bottom:14px}
+.panel{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:12px}
+.dz{display:block;border:2px dashed var(--bd);border-radius:12px;padding:22px;text-align:center;color:var(--mu);margin-bottom:16px;cursor:pointer}
+.dz.h{border-color:var(--ac)}
+.cal{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.cm{flex:1;min-width:min(480px,100%)}
+.cbar{display:flex;gap:6px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.gridc{background:var(--sf);border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+.ch{display:grid;border-bottom:1px solid var(--bd)}
+.ch>div{padding:6px 8px;font-weight:600}
+.cs{max-height:520px;overflow:auto;display:grid}
+.hrs div{height:40px;font-size:11px;color:var(--mu);text-align:right;padding-right:6px}
+.col{position:relative;height:960px;border-left:1px solid var(--bd);cursor:cell;background:repeating-linear-gradient(var(--bd) 0 1px,transparent 1px 40px)}
+.e{position:absolute;left:3px;right:3px;background:color-mix(in srgb,var(--ac) 30%,var(--sf));border-left:3px solid var(--ac);border-radius:6px;padding:2px 6px;font-size:12px;font-weight:400;overflow:hidden;cursor:pointer}
+.now{position:absolute;left:0;right:0;border-top:2px solid #ff5a4d}
+.side{width:260px;flex:none;display:flex;flex-direction:column;gap:12px}
+.mini{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:2px;font-size:12px}
+.mini span{padding:5px 0;border-radius:6px;cursor:pointer}
+.mini .in{background:var(--sf2)}.mini .td{background:#ff5a4d;color:#fff}.mini .o{opacity:.35}
+.tz{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tz small{display:block;font-size:10px;letter-spacing:.06em}
+.tz b{font-variant-numeric:tabular-nums;font-size:15px}
+.t{display:flex;gap:10px;align-items:center;padding:8px 10px;background:var(--sf);border:1px solid var(--bd);border-radius:10px;margin-bottom:6px}
+.t.done span{text-decoration:line-through;opacity:.5}
+.nt{display:grid;grid-template-columns:160px 210px 1fr;gap:12px;min-height:520px}
+.nt>div{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:10px;overflow:auto}
+.li{padding:7px 9px;border-radius:7px;cursor:pointer;display:flex;justify-content:space-between;gap:6px}
+.li.on{background:var(--sf2);color:var(--ac)}
+.ti{width:100%;font-size:20px;font-weight:700;background:none;border:0;padding:4px 2px}
+.tb{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}
+#ed{outline:0;min-height:320px;padding:8px 2px}
+#ed img{max-width:100%;border-radius:6px}
+#ed table{border-collapse:collapse;margin:8px 0}
+#ed td{border:1px solid var(--bd);padding:6px 10px;min-width:70px}
+#set{max-width:640px;display:grid;gap:14px}
+#set label{display:flex;gap:10px;align-items:center}
+#toast{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:9px 16px;border-radius:9px;opacity:0;transition:.2s;pointer-events:none;max-width:90%}
+#toast.on{opacity:1}
+@media(max-width:700px){nav{width:120px}#body{padding:14px}.nt{grid-template-columns:1fr}}
+.tool{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.pill{background:var(--sf2);border:1px solid var(--bd);border-radius:8px;padding:5px 12px;cursor:pointer}
+.pill.on,.b.g.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.idea{margin-bottom:12px}.idea h3{margin:0;font-size:1.15em}.idea p{margin:4px 0}.idea details a{color:var(--ac);font-size:12px}
+.kb{display:grid;grid-template-columns:repeat(5,minmax(210px,1fr));gap:12px;overflow-x:auto}
+.kb h4{margin:0 0 8px}.kb .card{margin-bottom:8px}
+.cl{display:flex;align-items:center;gap:8px;padding:6px 0}.cl i{width:10px;height:10px;border-radius:50%;flex:none}
+.days{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.chip{padding:3px 8px;border-radius:99px;border:1px solid var(--bd);cursor:pointer;font-size:12px;color:var(--mu)}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.add.bar{position:sticky;bottom:-18px;background:var(--bg);padding:10px 0;margin:10px 0 0;z-index:2}
+.nowrow{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--bd)}
+.focus{font-size:1.25em;font-weight:600;padding:14px;border-radius:12px;background:color-mix(in srgb,var(--ac) 16%,var(--sf));margin-bottom:14px}
+.li:hover{background:var(--sf2)}
+/* ---- DeepLook v3 ---- */
+nav h1{display:flex;align-items:center;gap:9px;font-size:16px;letter-spacing:.01em}
+.logo{width:40px;height:27px;flex:none}
+nav{overflow:hidden}
+.nm{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:4px}
+.nb{flex:none;display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--bd);padding-top:8px;margin-top:6px}
+nav button{align-items:center}
+nav button svg{flex:none}
+nav .ar{margin-left:auto;font-size:11px}
+.lkp{max-height:40vh;overflow:auto;display:flex;flex-direction:column;gap:2px;padding-bottom:4px}
+.lkh{justify-content:space-between;font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:5px 8px!important}
+.lkl{padding:6px 10px 6px 18px!important;font-size:13px;gap:8px!important;align-items:center}
+.lkl i,.lr>i,.sd{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}
+.lkl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lkm{font-size:12px;padding:5px 10px!important;color:var(--ac)!important}
+.lfn{font-weight:600;max-width:220px}
+.lr{flex-direction:row;align-items:center;padding:6px 8px;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.lr .x{position:static}
+.lr input[name=name]{flex:1;min-width:110px;font-weight:400}
+.lr input[name=url]{min-width:180px}
+.lr :is(input,select){background:var(--sf2);border-color:var(--bd)}
+.cg{display:grid;gap:10px}
+.csec{display:grid;gap:6px;padding:10px;border:1px solid var(--bd);border-radius:10px}
+.csec>label{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.csec>label input{flex:1;max-width:340px}
+.sd{margin-right:6px}
+/* notes fill the page */
+#body.full{display:flex;flex-direction:column;overflow:hidden}
+.nt{flex:1;min-height:0;height:100%}
+.nt>div:last-child{display:flex;flex-direction:column;overflow:hidden}
+#ed{flex:1;min-height:0;overflow:auto}
+#ed a{color:var(--ac);text-decoration:underline;cursor:pointer}
+#ed table{width:auto}
+.tbp{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;margin-bottom:8px;border:1px solid var(--bd);border-radius:10px;background:var(--sf2)}
+.tbp[hidden]{display:none}
+.tbp input{width:64px}
+/* routines */
+.rfm input[type=time]{flex:none;min-width:0;width:auto}
+.rl{display:flex;flex-direction:column;gap:8px}
+.rr{padding:8px 10px;gap:4px}
+.rrh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding-right:22px}
+.rrh input[name=title]{flex:1;min-width:140px}
+.rrh input[type=time]{width:auto;flex:none}
+.rsd summary{cursor:pointer;color:var(--mu);font-size:12px}
+.rsd .stp{display:flex;gap:8px;padding:2px 0}
+.rsd textarea{margin-top:6px;background:var(--sf2);border-color:var(--bd)}
+.dp{position:relative;display:inline-block}
+.dpb{white-space:nowrap}
+.dpo{display:none;position:absolute;z-index:30;top:100%;right:0;margin-top:6px;background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:10px;box-shadow:0 8px 28px rgba(0,0,0,.35);flex-direction:column;gap:8px;width:max-content}
+.dp.open .dpo{display:flex}
+.dpp,.dpd{display:flex;gap:6px}
+.dd{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;text-align:center;line-height:30px;font-size:11px;border:1px solid var(--bd);color:var(--mu)}
+.dd.on{background:var(--ac);border-color:var(--ac);color:#fff}
+/* timeline */
+.tltools{display:flex;gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap}
+#tl{overflow-x:auto;padding-bottom:12px;cursor:grab}
+#tl.dr{cursor:grabbing;user-select:none}
+.tlrow{position:relative;display:flex;align-items:flex-start;min-width:max-content;padding:4px 40px 8px}
+.tli,.tlm,.tlx{position:relative;flex:none}
+.tli{width:270px;padding:44px 8px 0}
+.tlm,.tlx{width:84px;padding-top:44px}
+.tli::before,.tlm::before,.tlx::before{content:'';position:absolute;top:19px;left:0;right:0;height:3px;background:var(--bd)}
+.tli.up::before{background:repeating-linear-gradient(90deg,var(--bd) 0 8px,transparent 8px 14px)}
+.tld{position:absolute;top:12px;left:50%;width:17px;height:17px;margin-left:-8px;border-radius:50%;border:3px solid var(--bg);z-index:1}
+.tlt{position:absolute;top:-4px;left:0;right:0;text-align:center;font-size:11px;color:var(--mu)}
+.tlm span,.tlx span{position:absolute;top:-4px;left:50%;transform:translateX(-50%);font-weight:700;font-size:12px;white-space:nowrap}
+.tlm::after,.tlx::after{content:'';position:absolute;top:10px;left:50%;width:2px;height:20px;margin-left:-1px;background:var(--mu)}
+.tlx::after{background:#ff5a4d}.tlx span{color:#ff5a4d}
+.tli .card{gap:8px}
+.thw{cursor:pointer}
+.thw img,.ph{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;display:block}
+.ph{background:var(--sf2);display:grid;place-items:center;color:var(--mu);font-size:12px}
+.bdg{display:flex;gap:4px;flex-wrap:wrap}
+.bdg span{font-size:11px;padding:1px 8px;border-radius:99px;background:var(--sf2);color:var(--mu)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.stats div{background:var(--sf2);border-radius:8px;padding:4px 7px}
+.stats small{display:block;font-size:10px}.stats b{font-size:13px}
+.tli textarea{min-height:60px;background:var(--sf2);border-color:var(--bd)}
+.ed2 summary{cursor:pointer;color:var(--mu);font-size:12px}
+.edg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.edg label{display:grid;gap:2px;font-size:11px;color:var(--mu)}
+.edg :is(input,select){background:var(--sf2);border-color:var(--bd)!important}
+/* ---- DeepLook v4 ---- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:2px}
+.kt{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.ki{width:34px;height:34px;border-radius:10px;display:grid;place-items:center}
+.kv{font-size:24px;font-weight:700;letter-spacing:-.01em}
+.kl{color:var(--mu);font-size:12px}
+.dl{font-size:11px;padding:2px 8px;border-radius:99px;font-weight:600;white-space:nowrap}
+.dl.up{background:color-mix(in srgb,#2dbf7a 20%,transparent);color:#2dbf7a}
+.dl.dn{background:color-mix(in srgb,#ff5a4d 20%,transparent);color:#ff5a4d}
+.dl.na{background:var(--sf2);color:var(--mu);font-weight:400}
+.dash{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px;align-items:start}
+@media(max-width:1100px){.dash{grid-template-columns:1fr}}
+.lc{width:100%;height:auto;display:block}.lc .ax{fill:var(--mu);font-size:10px}
+.hls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
+.hl{border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:3px;border:1px solid var(--bd)}
+.hl b{font-size:12px;color:var(--mu);font-weight:600}.hl span{font-weight:700;font-size:15px}.hl small{color:var(--mu)}
+.h1{background:color-mix(in srgb,#4c8dff 12%,var(--sf))}.h2{background:color-mix(in srgb,#2dbf7a 12%,var(--sf))}.h3{background:color-mix(in srgb,#8b7bff 14%,var(--sf))}
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.pc{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.pch{display:flex;align-items:center;gap:10px;margin-bottom:4px}.pch>i{width:10px;height:10px;border-radius:50%}.pch>div{flex:1;min-width:0}.pch small{display:block;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr{display:flex;justify-content:space-between;color:var(--mu)}.pr b{color:var(--tx)}.pr b.acc{color:var(--ac)}
+.ins{margin-top:10px;padding:10px;border-radius:10px;background:var(--sf2);display:flex;flex-direction:column;gap:4px;font-size:13px}
+.ins>b{font-size:12px}.ins.g{border-left:3px solid #2dbf7a}.ins.w{border-left:3px solid #ffb020}.ins small{display:block;color:var(--mu)}
+.bd2{font-size:10px;padding:1px 8px;border-radius:99px;background:var(--sf2);color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-left:6px}
+.bd2.hy{background:color-mix(in srgb,#ffb020 22%,transparent);color:#ffb020}.bd2.dt{background:color-mix(in srgb,#2dbf7a 20%,transparent);color:#2dbf7a}
+.rs{margin:10px 0}.rs ul{margin:4px 0 0;padding-left:20px}.rs li{margin:2px 0}
+.rs.ai{border-top:1px dashed var(--bd);padding-top:10px}
+.cvs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.cv{position:relative;cursor:pointer;border-radius:8px;overflow:hidden;border:2px solid transparent}
+.cv img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:0}
+.cv small{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.65);color:#fff;font-size:10px;padding:1px 5px}
+.cv.hot{border-color:#2dbf7a}
+.rm{margin-bottom:10px;gap:8px}
+.rmh{display:flex;gap:10px;align-items:center;padding-right:24px;flex-wrap:wrap}
+.rmh input{flex:1;min-width:200px;font-size:15px}
+.rn{width:28px;height:28px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.rm.done{opacity:.6}.rm.done .rn{background:#2dbf7a}
+.rmg{display:flex;gap:12px;flex-wrap:wrap}.rmg label{display:flex;gap:6px;align-items:center;color:var(--mu);font-size:12px}
+.rmx{display:grid;gap:4px}.rmx>b{font-size:12px;margin-top:4px}.rmx ul{margin:0;padding-left:20px;color:var(--mu)}
+.rmx textarea{background:var(--sf2);border-color:var(--bd)}
+.briefhd{display:flex;align-items:center;gap:12px;margin-bottom:12px}.briefhd .logo{background:var(--sf);border-radius:10px;padding:5px;width:52px;height:36px;color:var(--ac)}.briefhd b{letter-spacing:.08em}.briefhd small{display:block;color:var(--mu)}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.bgrid .panel{display:flex;flex-direction:column;gap:6px}.bgrid ul{margin:4px 0;padding-left:18px;flex:1}.bgrid li{margin:4px 0}.bh{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ac)}
+.kbp{white-space:pre-wrap;font-size:12px;max-height:360px;overflow:auto;background:var(--sf2);padding:10px;border-radius:8px}
+</style></head>
+<body><div id="app"></div><div id="toast"></div>
+<script>
+/* Web build: same window.api the Electron app exposed, but backed by /api/rpc (Vercel functions).
+   App data stays in this browser's localStorage. */
+window.api=(()=>{
+const MAP={saveKeys:'keys:save',gcalConnect:'g:connect',gcalCalendars:'g:calendars',gcalEvents:'g:events',gcalCreate:'g:create',platSync:'plat:sync',platConnect:'plat:connect',keysInfo:'keys:info',followers:'plat:followers',compScan:'comp:scan',run:'ai:run',ask:'ai:ask',aiJson:'ai:json'};
+async function rpc(m,a){let pw=localStorage.getItem('dlpw')||'';
+ for(let t=0;t<2;t++){
+  if(!pw){pw=prompt('DeepLook password')||'';if(!pw)throw new Error('Password needed')}
+  let r;try{r=await fetch('/api/rpc',{method:'POST',headers:{'content-type':'application/json','x-app-password':pw},body:JSON.stringify({m,a})})}catch(e){throw new Error('Could not reach the server')}
+  if(r.status==401){localStorage.removeItem('dlpw');pw='';continue}
+  if(r.status==504)throw new Error('The server timed out. Try a narrower niche or a faster AI provider.');
+  const j=await r.json().catch(()=>({error:'Server error '+r.status}));
+  if(j.error){if(j.error=='NEEDS_GOOGLE_SIGNIN'){localStorage.setItem('dlpw',pw);window.open('/api/google-start?p='+encodeURIComponent(pw),'_blank');throw new Error('Sign in with Google in the new tab, add the token it shows to Vercel as GOOGLE_REFRESH_TOKEN, then redeploy.')}throw new Error(j.error)}
+  localStorage.setItem('dlpw',pw);return j.result}
+ throw new Error('Wrong password')}
+const api={getSync:()=>localStorage.getItem('chq'),set:v=>localStorage.setItem('chq',v)};
+for(const k in MAP)api[k]=(...a)=>rpc(MAP[k],a);
+return api})();
+</script>
+<script>
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const uid=()=>Math.random().toString(36).slice(2,9);
+const LS={get:()=>window.api?window.api.getSync():localStorage.getItem('chq'),set:v=>window.api?window.api.set(v):localStorage.setItem('chq',v)};
+const em=e=>String(e.message||e).replace(/^Error invoking remote method '.*?': (Error: )?/,'');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ZONES=[['America/New_York','EST'],['America/Chicago','CST'],['America/Denver','MST'],['America/Los_Angeles','PST'],['Europe/London','London'],['Europe/Oslo','Oslo'],['Asia/Tokyo','Japan'],['Asia/Dubai','Dubai'],['Asia/Shanghai','Shanghai'],['Australia/Sydney','Sydney'],['Asia/Kolkata','India'],['Europe/Berlin','Berlin'],['America/Sao_Paulo','Brazil'],['Pacific/Auckland','New Zealand']];
+const D={ev:[],tasks:[],vids:[],ideas:[],chans:[],thumbs:[],titles:[],presets:[],refs:[],mine:[],folders:[{id:'f1',name:'General'}],notes:[],fol:[],fh:[],road:[],exps:[],fb:[],ailog:[],links:[],lfolders:[{id:'lp',name:'Priority'},{id:'le',name:'Extra'}],nav:'tasks',tab:{},nf:'f1',nn:null,set:{theme:'dark',ac:'#4c8dff',fs:14,h24:false,tz:['America/New_York','America/Chicago','America/Denver','America/Los_Angeles','Europe/London','Asia/Tokyo','Asia/Dubai','Australia/Sydney']}};
+let S;
+function init(o){S=o||{};for(const k in D)if(S[k]===undefined)S[k]=JSON.parse(JSON.stringify(D[k]));S.set=Object.assign({},D.set,S.set)}
+try{init(JSON.parse(LS.get()))}catch(e){init({})}
+const save=()=>{try{LS.set(JSON.stringify(S))}catch(e){toast('Storage is full. Remove some images.')}};
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200+m.length*45)};
+const p2=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+let cal={d:new Date(),n:4},armed='',rsT=0;cal.d.setHours(0,0,0,0);
+function theme(){const r=document.documentElement,s=S.set;r.dataset.theme=s.theme;r.style.setProperty('--ac',s.ac);r.style.setProperty('--fs',s.fs+'px');for(const k of['bg','sf'])s[k]?r.style.setProperty('--'+k,s[k]):r.style.removeProperty('--'+k)}
+const NAV=[['tasks','','Tasks',['Calendar','Tasks']],['videos','','Videos',['Schedule','Performance']],['ideation','','Ideation',['Ideas','Competitors','AI workers']],['packaging','','Packaging',['Thumbnails','Titles','Short presets']],['shorts','','Shorts',['Reference','My shorts']],['notes','','Notes',[]],['links','','Links',[]],['settings','','Settings',[]]];
+const curNav=()=>NAV.find(x=>x[0]===S.nav)||NAV[0];
+const curTab=()=>{const n=curNav();return n[3].includes(S.tab[n[0]])?S.tab[n[0]]:n[3][0]};
+const hl=i=>S.set.h24?p2(i)+':00':(i%12||12)+(i<12?' AM':' PM');
+const fld=([k,ph,ty,o],v='')=>ty=='area'?`<textarea name=${k} placeholder="${ph}">${esc(v)}</textarea>`:ty=='sel'?`<select name=${k}>${o.map(x=>`<option ${x==v?'selected':''}>${x}</option>`).join('')}</select>`:`<input name=${k} placeholder="${ph}" type=${ty||'text'} value="${esc(v)}">`;
+const cards=(key,F,x,noform,flt)=>(noform?'':`<form class=add data-key=${key}>${F.map(f=>fld(f)).join('')}<button class=b>Add</button></form>`)+`<div class=grid>${(flt?S[key].filter(flt):S[key]).map(it=>`<div class=card data-key=${key} data-id=${it.id}><button class=x data-del>×</button>${x?x(it):''}${F.map(f=>fld(f,it[f[0]])).join('')}${F.filter(f=>f[2]=='url'&&/^https?:/.test(it[f[0]]||'')).map(f=>`<a href="${esc(it[f[0]])}" target=_blank rel=noopener>Open link</a>`).join('')}</div>`).join('')||'<p class=mu>Nothing saved yet.</p>'}</div>`;
+function taskView(){const L=[...S.tasks].sort((a,b)=>a.done-b.done||(a.due||'9').localeCompare(b.due||'9'));return L.map(t=>`<div class="t ${t.done?'done':''}"><input type=checkbox data-tk=${t.id} ${t.done?'checked':''}><span style=flex:1>${esc(t.title)}</span><small>${t.due||''}</small><button class=x data-delt=${t.id}>×</button></div>`).join('')||'<p class=mu>No tasks yet. Add one above.</p>'}
+const VS=['Idea','Scripting','Filming','Editing','Scheduled','Published'];
+const PAGES={
+tasks(t){const c=t=='Calendar';return `<form class=add id=qa><input name=title placeholder="${c?'New event…':'New task…'}" style="flex:3"><input type=date name=date ${c?`value=${ymd(cal.d)}`:''}><input type=time name=time ${c?'':'hidden'}><button class=b>Add</button></form>`+(c?calView():taskView())},
+videos(t){if(t=='Schedule')return cards('vids',[['title','Video title'],['date','','date'],['status','','sel',VS],['notes','Notes','area']]);
+const V=S.vids,tv=V.reduce((a,v)=>a+(+v.views||0),0),c=V.filter(v=>v.ctr),ac=c.length?(c.reduce((a,v)=>a+ +v.ctr,0)/c.length).toFixed(1):'–';
+return `<div class=note><button class="b g" data-yt>Sync from YouTube</button> Pulls views, retention and CTR from your channel through your Google login. You can still edit any number by hand.</div><div class=panel style="margin-bottom:14px">Total views <b>${tv.toLocaleString()}</b> · Avg CTR <b>${ac}%</b> · Videos <b>${V.length}</b></div>`+cards('vids',[['title','Video title'],['views','Views','number'],['ctr','CTR %','number'],['ret','Retention / avg view duration']])},
+ideation(t){if(t=='AI workers')return aiView();return t=='Ideas'?``+cards('ideas',[['title','Video idea'],['notes','Hook, angle, why now','area'],['status','','sel',['New','Liked','Disliked','Made']]]):cards('chans',[['title','Channel name'],['url','Channel link','url'],['notes','What are they doing well?','area']])},
+packaging(t){if(t=='Thumbnails')return `<label class=dz id=dz>Drag thumbnails here, paste with Ctrl+V, or click to browse<input type=file id=fi accept="image/*" multiple hidden></label>`+cards('thumbs',[['chan','Source channel'],['note','Notes','area']],it=>`<img src="${it.img}">`,1);
+if(t=='Titles')return cards('titles',[['title','Competitor title'],['chan','Channel'],['note','Why it works','area']]);
+return cards('presets',[['name','Preset name'],['len','','sel',['15s','30s','45s','60s','90s']],['cap','Caption template','area'],['tags','Hashtags'],['note','Format notes: hook, caption style, music','area']])},
+shorts(t){return t=='Reference'?cards('refs',[['title','Short title'],['chan','Creator'],['url','Link','url'],['note','Why it works','area']]):cards('mine',[['title','My short'],['url','Link','url'],['views','Views','number'],['note','How to make it better','area']])},
+notes(){const ns=S.notes.filter(n=>n.f===S.nf),cur=S.notes.find(n=>n.id===S.nn&&n.f===S.nf),B=(a,v,l)=>`<button class="b g" ${a}=${v}>${l}</button>`;
+return `<div class=nt><div>${S.folders.map(f=>`<div class="li ${f.id===S.nf?'on':''}" data-fo=${f.id}><span>${esc(f.name)}</span><span class=x data-delf=${f.id}>×</span></div>`).join('')}<form class=add id=nfo style="margin-top:8px"><input name=n placeholder="New folder"></form></div><div><button class=b data-nn style="width:100%;margin-bottom:8px">+ New note</button>${ns.map(n=>`<div class="li ${n.id===S.nn?'on':''}" data-no=${n.id}>${esc(n.title||'Untitled')}</div>`).join('')||'<p class=mu>No notes here.</p>'}</div><div>${cur?`<input class=ti id=nti value="${esc(cur.title)}" placeholder=Title><div class=tb>${B('data-cmd','bold','<b>B</b>')}${B('data-cmd','italic','<i>I</i>')}${B('data-cmd','h2','H')}${B('data-cmd','insertUnorderedList','List')}${B('data-tb','chk','To-do')}${B('data-tb','tblopen','Table')}${B('data-tb','row','+ Row')}${B('data-tb','col','+ Col')}${B('data-tb','delrow','− Row')}${B('data-tb','delcol','− Col')}<label class="b g">Image<input type=file id=ni accept="image/*" hidden></label></div><div class=tbp id=tbp hidden>Table size: <input type=number id=tr min=1 max=40 value=3> rows × <input type=number id=tc min=1 max=20 value=3> columns <button class=b data-tb=tblins>Insert table</button></div><div id=ed contenteditable>${cur.html}</div>`:'<p class=mu>Select or create a note.</p>'}</div></div>`},
+settings(){const s=S.set;return `<div class=panel id=set><label>Theme <select id=st>${['dark','light','system'].map(x=>`<option ${x==s.theme?'selected':''}>${x}</option>`).join('')}</select></label><label>Accent color <input type=color id=sa value="${s.ac}"></label><label>Background <input type=color id=sb value="${s.bg||'#0b0e13'}"></label><label>Panel color <input type=color id=sp value="${s.sf||'#12161d'}"> <button class="b g" data-rc>Reset colors</button></label><label>Text size <input type=range id=sx min=12 max=18 value=${s.fs}></label><label><input type=checkbox id=s24 ${s.h24?'checked':''}> 24-hour clock</label>${window.api?connHtml():''}<div><b>Time zones</b><div class=tz style="margin-top:8px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">${ZONES.map(z=>`<label><input type=checkbox data-z=${z[0]} ${s.tz.includes(z[0])?'checked':''}> ${z[1]}</label>`).join('')}</div></div><div><b>Backup</b><textarea id=bk placeholder="Export fills this box. Paste a backup here and press Restore."></textarea><div class=add style="margin:8px 0 0"><button class="b g" data-ex>Export</button><button class="b g" data-im>Restore</button><button class="b g" data-rs>Reset everything</button></div></div></div>`}};
+function render(){fix();{const o=$('#tl');if(o&&o.scrollWidth>o.clientWidth)TLX=o.scrollLeft}const n=curNav(),tabs=n[3],tab=curTab();
+$('#app').innerHTML=`${navHtml(n)}<main><header><h2>${n[0]=='tasks'?new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}):n[2]}</h2>${tabs.length?`<div class=tabs>${tabs.map(t=>`<button data-tab="${t}" class="${t===tab?'on':''}">${t}</button>`).join('')}</div>`:''}</header><div id=body class="${n[0]=='notes'?'full':''}">${PAGES[n[0]](tab)}</div></main>`;
+tick();if($('#cs'))$('#cs').scrollTop=280;tlInit();noteInit()}
+function tick(){const el=$('#tzs');if(el){const now=new Date(),l=ymd(now);el.innerHTML=S.set.tz.map(z=>{const nm=(ZONES.find(x=>x[0]===z)||[0,z])[1],t=new Intl.DateTimeFormat('en-US',{timeZone:z,hour:'2-digit',minute:'2-digit',hourCycle:S.set.h24?'h23':'h12'}).format(now),dd=new Intl.DateTimeFormat('en-CA',{timeZone:z}).format(now),df=Math.round((new Date(dd)-new Date(l))/864e5);return `<div><small>${nm.toUpperCase()}${df?' '+(df>0?'+':'')+df+'D':''}</small><b>${t}</b></div>`}).join('')}
+const nw=$('#now');if(nw){const x=new Date();nw.style.top=(x.getHours()*60+x.getMinutes())*2/3+'px'}}
+setInterval(tick,1000);
+function img(f,w,cb){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const s=Math.min(1,w/i.width),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.75))};i.src=r.result};r.readAsDataURL(f)}
+const imgs=(fs,w,cb)=>[...fs].filter(f=>f.type.startsWith('image/')).forEach(f=>img(f,w,cb));
+const addThumb=u=>{S.thumbs.unshift({id:uid(),img:u,chan:'',note:''});save();render()};
+const sv=()=>{const c=S.notes.find(n=>n.id===S.nn);if(c&&$('#ed')){c.html=$('#ed').innerHTML;save()}};
+const insImg=u=>{$('#ed').focus();document.execCommand('insertHTML',false,`<img src="${u}"><br>`);sv()};
+document.addEventListener('mousedown',e=>{if(e.target.closest('[data-cmd],[data-tb]'))e.preventDefault()});
+document.addEventListener('click',e=>{const t=e.target,h=a=>t.closest('['+a+']'),v=a=>h(a).getAttribute(a);
+if(h('data-nav')){S.nav=v('data-nav');save();render()}
+else if(h('data-tab')){S.tab[S.nav]=v('data-tab');save();render()}
+else if(h('data-cn')){cal.n=+v('data-cn');render()}
+else if(h('data-today')){cal.d=new Date();cal.d.setHours(0,0,0,0);render()}
+else if(h('data-sh')){cal.d=addD(cal.d,+v('data-sh')*cal.n);render()}
+else if(h('data-mm')){cal.d=new Date(cal.d.getFullYear(),cal.d.getMonth()+ +v('data-mm'),1);render()}
+else if(h('data-go')){const[y,m,d]=v('data-go').split('-');cal.d=new Date(+y,m-1,+d);render()}
+else if(h('data-ev')){const id=v('data-ev');if(id.startsWith('G_'))return toast('This event comes from Google Calendar. Edit it there.');if(armed===id){S.ev=S.ev.filter(z=>z.id!==id);save();render();toast('Event deleted')}else{armed=id;toast('Click the event again to delete it')}}
+else if(h('data-d')){const r=h('data-d').getBoundingClientRect(),m=Math.floor((e.clientY-r.top)*1.5/30)*30,f=$('#qa');f.date.value=v('data-d');f.time.value=p2(Math.floor(m/60))+':'+p2(m%60);f.title.focus()}
+else if(h('data-tk')){const k=S.tasks.find(z=>z.id===v('data-tk'));if(k){k.done=!k.done;save();render()}}
+else if(h('data-delt')){S.tasks=S.tasks.filter(z=>z.id!==v('data-delt'));save();render()}
+else if(h('data-gcal'))(S.set.gcal?gSync():gcalConnect());
+else if(h('data-gconn'))gcalConnect();
+else if(h('data-yt'))ytSync();
+else if(h('data-clr')){chat[bot]=[];render()}
+else if(h('data-keys'))saveKeys();
+else if(h('data-del')){const c=t.closest('.card');S[c.dataset.key]=S[c.dataset.key].filter(z=>z.id!==c.dataset.id);save();render()}
+else if(h('data-delf')){if(S.folders.length>1){const id=v('data-delf');S.folders=S.folders.filter(f=>f.id!==id);S.notes=S.notes.filter(n=>n.f!==id);S.nf=S.folders[0].id;S.nn=null;save();render()}else toast('Keep at least one folder')}
+else if(h('data-fo')){S.nf=v('data-fo');S.nn=null;save();render()}
+else if(h('data-nn')){const n={id:uid(),f:S.nf,title:'',html:''};S.notes.push(n);S.nn=n.id;save();render();$('#nti').focus()}
+else if(h('data-no')){S.nn=v('data-no');render()}
+else if(h('data-cmd')){const c=v('data-cmd');$('#ed').focus();document.execCommand(c=='h2'?'formatBlock':c,false,c=='h2'?'h2':null);sv()}
+else if(h('data-tb')){const c=v('data-tb');$('#ed').focus();
+if(c=='tblopen'){const sl=getSelection();TBR=sl.rangeCount&&$('#ed').contains(sl.anchorNode)?sl.getRangeAt(0).cloneRange():null;const p=$('#tbp');p.hidden=!p.hidden;if(!p.hidden)$('#tr').select()}
+else if(c=='tblins'){const r=Math.max(1,Math.min(40,+$('#tr').value||3)),cn=Math.max(1,Math.min(20,+$('#tc').value||3)),ed=$('#ed'),sl=getSelection();ed.focus();sl.removeAllRanges();
+if(TBR)sl.addRange(TBR);else{const g=document.createRange();g.selectNodeContents(ed);g.collapse(false);sl.addRange(g)}
+document.execCommand('insertHTML',false,'<table>'+('<tr>'+'<td><br></td>'.repeat(cn)+'</tr>').repeat(r)+'</table><p><br></p>');$('#tbp').hidden=true;TBR=null}
+else if(c=='chk')document.execCommand('insertText',false,'[ ] ');
+else{const n=getSelection().anchorNode,el=n&&(n.nodeType==1?n:n.parentElement),td=el&&el.closest('#ed td');if(!td)toast('Click inside a table cell first');else{const tr=td.parentElement,tb=td.closest('table'),i=td.cellIndex;
+if(c=='row'){const r=tr.cloneNode(true);$$('td',r).forEach(x=>x.innerHTML='<br>');tr.after(r)}
+else if(c=='col')$$('tr',tb).forEach(r=>r.insertCell(i+1).innerHTML='<br>');
+else if(c=='delrow'){tb.rows.length>1?tr.remove():tb.remove()}
+else if(c=='delcol'){tr.cells.length>1?$$('tr',tb).forEach(r=>{if(r.cells[i])r.deleteCell(i)}):tb.remove()}}}
+sv()}
+else if(h('data-rc')){delete S.set.bg;delete S.set.sf;S.set.ac='#4c8dff';theme();save();render()}
+else if(h('data-ex'))$('#bk').value=JSON.stringify(S);
+else if(h('data-im')){try{init(JSON.parse($('#bk').value));theme();save();render();toast('Backup restored')}catch(x){toast('That is not a valid backup')}}
+else if(h('data-rs')){if(Date.now()-rsT<4000){LS.set('{}');location.reload()}else{rsT=Date.now();toast('Press Reset everything again to erase all data')}}
+});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));
+if(f.id=='qa'){if(!d.title.trim())return;if(curTab()=='Calendar'&&S.set.gcal&&S.set.calDef&&S.set.calDef!='local'){api.gcalCreate({title:d.title,date:d.date||ymd(cal.d),time:d.time,cal:S.set.calDef}).then(gSync).catch(x=>toast(em(x)));return}if(curTab()=='Calendar')S.ev.push({id:uid(),title:d.title,date:d.date||ymd(cal.d),time:d.time});else S.tasks.push({id:uid(),title:d.title,due:d.date,done:false})}
+else if(f.id=='nfo'){if(!d.n.trim())return;const o={id:uid(),name:d.n};S.folders.push(o);S.nf=o.id;S.nn=null}
+else if(f.dataset.key){if(!String(Object.values(d)[0]).trim())return;S[f.dataset.key].unshift(Object.assign({id:uid()},d))}
+else if(f.id=='aif'){askBot(d.q);return}
+else return;
+save();render()});
+document.addEventListener('change',e=>{const t=e.target,c=t.closest('.card'),s=S.set;
+if(c&&t.name){const it=S[c.dataset.key].find(z=>z.id===c.dataset.id);if(it){it[t.name]=t.value;save()}return}
+if(t.id=='fi')imgs(t.files,480,addThumb);
+else if(t.id=='ni')imgs(t.files,900,insImg);
+else if(t.id=='st'){s.theme=t.value;theme();save()}
+else if(t.id=='botsel'){bot=t.value;render()}
+else if(t.id=='s24'){s.h24=t.checked;save();tick();render()}
+else if(t.dataset.z!==undefined){s.tz=ZONES.map(z=>z[0]).filter(z=>$$('[data-z]').some(i=>i.dataset.z===z&&i.checked));save()}});
+document.addEventListener('input',e=>{const t=e.target,s=S.set;
+if(t.id=='ed')sv();
+else if(t.id=='nti'){const c=S.notes.find(n=>n.id===S.nn);c.title=t.value;save();const li=$('[data-no].on');if(li)li.textContent=t.value||'Untitled'}
+else if({sa:1,sb:1,sp:1,sx:1}[t.id]){if(t.id=='sa')s.ac=t.value;if(t.id=='sb')s.bg=t.value;if(t.id=='sp')s.sf=t.value;if(t.id=='sx')s.fs=+t.value;theme();save()}});
+document.addEventListener('dragover',e=>{e.preventDefault();const z=$('#dz');if(z)z.classList.toggle('h',!!e.target.closest('#dz'))});
+document.addEventListener('drop',e=>{e.preventDefault();const fs=e.dataTransfer.files;if(e.target.closest('#dz'))imgs(fs,480,addThumb);else if(e.target.closest('#ed'))imgs(fs,900,insImg)});
+document.addEventListener('paste',e=>{const fs=[...(e.clipboardData&&e.clipboardData.files||[])];
+if($('#dz')&&fs.length&&!e.target.closest('input,textarea')){e.preventDefault();imgs(fs,480,addThumb)}
+else if(e.target.closest('#ed')){e.preventDefault();if(fs.length)imgs(fs,900,insImg);else document.execCommand('insertHTML',false,linkText(e.clipboardData.getData('text/plain')))}});
+const BOTS={'Competitor scout':'You analyze gaming YouTube channels. Use web search to see what the competitor channels listed below published recently and which videos overperform. Explain why, and which patterns I can borrow.','Outlier finder':'Find recent gaming videos that got far more views than their channel average. Use web search. For each one, say why it worked and how I could make my own version.','Idea generator':'Generate specific video ideas, each with a working title, hook and thumbnail concept, grounded in current gaming trends found with web search.','Title and thumbnail coach':'Critique the titles and thumbnail ideas I give you and propose stronger versions. Be direct about weak ones.'};
+let G=[],chat={},bot='Competitor scout';
+const EV=()=>(S.set.localOn===false?[]:S.ev).concat(G);
+async function gcalConnect(){try{toast('Finish signing in in the browser window that just opened');await api.gcalConnect();S.set.gcal=true;save();await gSync();toast('Google Calendar connected')}catch(e){toast(em(e))}}
+async function ytSync(){return syncAll('youtube')}
+function aiView(){const m=chat[bot]||[];return `<div class=add><select id=botsel>${Object.keys(BOTS).map(b=>`<option ${b==bot?'selected':''}>${b}</option>`).join('')}</select><button class="b g" data-clr>Clear chat</button></div><div class=panel id=chatlog style="min-height:260px;max-height:55vh;overflow:auto;margin-bottom:10px">${m.map(x=>`<p><b>${x.role=='user'?'You':'Bot'}:</b> ${esc(x.content).replace(/\n/g,'<br>')}</p>`).join('')||'<p class=mu>Ask the bot anything. It can see your saved competitors and ideas, and it searches the web.</p>'}</div><form class=add id=aif><input name=q placeholder="Ask this bot…" style="flex:3"><button class=b>Send</button></form>`}
+async function askBot(q){if(!q.trim())return;const m=chat[bot]=chat[bot]||[];m.push({role:'user',content:q},{role:'assistant',content:'Thinking…'});render();
+const ctx='My niche: '+(S.set.niche||'not set')+'\nMy saved competitors:\n'+S.chans.map(c=>c.title+' '+(c.url||'')+' '+(c.notes||'')).join('\n')+'\nMy saved ideas:\n'+S.ideas.map(i=>i.title+' ['+i.status+']').join('\n');
+try{m[m.length-1].content=await api.ask({system:BOTS[bot]+'\n\n'+ctx+'\n\n'+kbContext(q),messages:m.slice(0,-1)});logAI('chat',bot+': '+q,m[m.length-1].content);save()}catch(e){m[m.length-1].content='Error: '+em(e)}
+render();const l=$('#chatlog');if(l)l.scrollTop=l.scrollHeight}
+/* ---- v2 additions ---- */
+const tabsOf=(k,a)=>{NAV.find(x=>x[0]===k)[3]=a};
+tabsOf('tasks',['Calendar','Now','Tasks','Routines','Calendars']);
+tabsOf('videos',['Timeline','Sponsors']);
+tabsOf('ideation',['Board','Ideas','Outliers','Patterns','Channels','Ask AI']);
+function fix(){migrate();for(const k of['routines','sponsors','outs','pats','cals'])if(!S[k])S[k]=[];S.rd=S.rd||{};S.booking=S.booking||{};S.of=S.of||'all';S.itf=S.itf||'new';
+S.set=Object.assign({niche:'',every:5,auto:false,calDef:'local',bookDef:'',lastScan:0},S.set);if(!S.tab.ideation)S.tab.ideation='Analytics'}
+const calOn=id=>id=='local'?S.set.localOn!==false:!!(S.cals.find(c=>c.id===id)||{}).on;
+const ec=e=>e.cal?((S.cals.find(c=>c.id===e.cal)||{}).color||'var(--ac)'):'var(--ac)';
+const evs=e=>{const cc=e.cal&&S.cals.find(c=>c.id===e.cal),c=e.color||ec(e),f=e.fg||(cc&&cc.fg)||'#fff';return `border-color:${c};background:${c};color:${f}`};
+const steps=r=>(r.steps||'').split('\n').map(s=>s.trim()).filter(Boolean);
+const DW=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],STG=['Backlog','Researching','Scripting','Filming','Published'];
+
+/* calendar */
+function mini(){const d=cal.d,f=new Date(d.getFullYear(),d.getMonth(),1),off=(f.getDay()+6)%7,T=ymd(new Date()),a=ymd(calStart()),z=ymd(addD(calStart(),cal.n-1));
+return `<div class=panel><div class=cbar style="justify-content:space-between"><b>${d.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</b><span><button class="b g" data-mm=-1>‹</button> <button class="b g" data-mm=1>›</button></span></div><div class=mini>${'MTWTFSS'.split('').map(c=>`<small>${c}</small>`).join('')}${[...Array(42)].map((_,i)=>{const x=addD(f,i-off),k=ymd(x);return `<span data-go=${k} class="${x.getMonth()!==d.getMonth()?'o ':''}${k>=a&&k<=z?'in ':''}${k===T?'td':''}">${x.getDate()}</span>`}).join('')}</div></div>`}
+function srch(){const q=(cal.q||'').trim().toLowerCase();if(!q)return'';
+const r=EV().filter(e=>e.title.toLowerCase().includes(q)).concat(S.tasks.filter(x=>x.title.toLowerCase().includes(q)).map(x=>({title:'Task: '+x.title,date:x.due,time:''}))).filter(e=>e.date).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||'')).slice(0,30);
+return r.length?r.map(e=>`<div class=li data-go=${e.date}><span>${esc(e.title)}</span><small>${e.date} ${fmtT(e.time)}</small></div>`).join(''):'<small>No matching events in the loaded range.</small>'}
+function calList(full){const L=[{id:'local',name:'Local (this app)',color:'var(--ac)'}].concat(S.cals.filter(c=>c.google));
+return L.map(c=>`<div class=cl><input type=checkbox data-ctog="${esc(c.id)}" ${calOn(c.id)?'checked':''}><i style="background:${c.color}"></i><span style=flex:1>${esc(c.name)}${c.err?` <small style="color:#ff5a4d" title="${esc(c.err)}">⚠ ${esc(c.err.slice(0,70))}</small>`:''}</span>${full?`<label><input type=radio name=cdef data-cdef="${esc(c.id)}" ${S.set.calDef===c.id?'checked':''}> New events go here</label>`:''}</div>`).join('')}
+function bkPanel(){const d=cal.bkd||ymd(cal.d);
+return `<div style="margin-top:8px;display:grid;gap:6px"><input type=date id=bkd value=${d}><input id=bkl placeholder="Booking link for this date" value="${esc(S.booking[d]||'')}"><input id=bkdf placeholder="Default link (used when a date has none)" value="${esc(S.set.bookDef||'')}"><div class=add style="margin:0"><button class="b g" data-bksave>Save</button><button class="b g" data-bkcopy>Copy</button><button class="b g" data-bkopen>Open</button></div></div>`}
+function calView(){const{n}=cal,d=calStart(),days=[...Array(n)].map((_,i)=>addD(d,i)),T=ymd(new Date()),cols=`46px repeat(${n},1fr)`,q=(cal.q||'').trim();
+const dn=x=>x.toLocaleDateString(undefined,{weekday:'short'})+' '+x.getDate()+(S.booking[ymd(x)]?' <small>booking</small>':'');
+const ad=x=>{const k=ymd(x);return EV().filter(e=>e.date===k&&!e.time).map(e=>`<div class=e style="position:static;margin:2px 3px;${evs(e)}" data-ev=${e.id}>${esc(e.title)}</div>`).join('')+S.tasks.filter(e=>e.due===k&&!e.done).map(e=>`<div class=e style="position:static;margin:2px 3px;border-color:#2dbf7a" data-tk=${e.id}>Task: ${esc(e.title)}</div>`).join('')};
+const col=x=>{const k=ymd(x);return `<div class=col data-d=${k}>${EV().filter(e=>e.date===k&&e.time).map(e=>{const[h,m]=e.time.split(':');return `<div class=e data-ev=${e.id} style="top:${(+h*60+ +m)*2/3}px;height:${e.dur?e.dur*2/3:40}px;${evs(e)}">${fmtT(e.time)} ${esc(e.title)}</div>`}).join('')}${k===T?'<div class=now id=now></div>':''}</div>`};
+return `<div class=cbar><b style="font-size:18px;margin-right:8px">${d.toLocaleDateString(undefined,{month:'long'})}</b><button class="b g" data-cn=4>4 days</button><button class="b g" data-cn=7>1 week</button><button class="b g" data-today>Today</button><button class="b g" data-sh=-1>‹</button><button class="b g" data-sh=1>›</button><input id=csq placeholder="Search events…" value="${esc(cal.q||'')}" style="margin-left:8px"></div>
+<div class=panel id=sres style="margin-bottom:10px;max-height:220px;overflow:auto;${q?'':'display:none'}">${srch()}</div>
+<div class=cal><div class=cm><div class=gridc><div class=ch style="grid-template-columns:${cols}"><div></div>${days.map(x=>`<div ${ymd(x)===T?'style=color:#ff5a4d':''}>${dn(x)}</div>`).join('')}</div><div class=ch style="grid-template-columns:${cols}"><div style="font-size:10px;color:var(--mu)">all day</div>${days.map(x=>`<div style="padding:0;min-height:30px">${ad(x)}</div>`).join('')}</div><div class=cs id=cs style="grid-template-columns:${cols}"><div class=hrs>${[...Array(24)].map((_,i)=>`<div>${hl(i)}</div>`).join('')}</div>${days.map(col).join('')}</div></div></div>
+<div class=side>${mini()}<div class=panel><div class=add style="margin:0"><input type=date id=gtd value=${ymd(cal.d)}><button class="b g" data-gtd>Go to date</button></div><button class="b g" data-bk style="width:100%;margin-top:8px">Booking link</button>${cal.bk?bkPanel():''}</div><div class=panel><div class=tz id=tzs></div><div class=add style="margin:10px 0 0"><button class="b g" data-ts=D>Date timestamp</button><button class="b g" data-ts=f>Timestamp</button></div></div><details class=panel><summary>Calendars</summary>${calList(false)}</details><button class="b g" data-gcal>${S.set.gcal?'Sync Google Calendar':'Connect Google Calendar'}</button></div></div>`}
+function calsView(){return `<div class=panel style="max-width:640px"><b>Calendars</b><p class=mu>Choose which calendars show on the grid and where new events are created.</p>${calList(true)}${S.set.gcal?`<div class=add style="margin:10px 0 0"><button class="b g" data-crefresh>Refresh calendar list</button></div>`:'<p class=mu>Connect Google to use your other calendars.</p><button class="b g" data-gconn>Connect Google</button>'}</div>`}
+async function refreshCals(first){const L=await api.gcalCalendars(),old=S.cals;S.cals=L.map(c=>{const o=old.find(z=>z.id===c.id);return{...c,google:true,on:o?o.on:true}});
+if(first&&S.set.calDef=='local'){const p=L.find(c=>c.primary);if(p)S.set.calDef=p.id}save()}
+async function gSync(){try{await refreshCals(!S.cals.some(c=>c.google));const t=new Date(),ids=S.cals.filter(c=>c.google&&c.on).map(c=>c.id),r=ids.length?await api.gcalEvents(ymd(addD(t,-90)),ymd(addD(t,365)),ids):{events:[],errors:[]};G=r.events;
+S.cals.forEach(c=>{const x=r.errors.find(z=>z.cal===c.id);if(x)c.err=x.msg;else delete c.err});save();render();
+if(r.errors.length)toast('Some calendars could not load: '+r.errors.map(z=>((S.cals.find(c=>c.id===z.cal)||{}).name||z.cal)+' ('+z.msg+')').join('; '))}catch(e){toast(em(e))}}
+
+/* tasks: now + routines */
+function routinesToday(T,n){const dow=String((n.getDay()+6)%7+1);
+return S.routines.filter(r=>(r.days||'1234567').includes(dow)).map(r=>{let st=steps(r);if(!st.length)st=[r.title];const dn=S.rd[T+'|'+r.id]||[];return{...r,steps:st,dn,done:dn.length>=st.length}})}
+function nowView(){const n=new Date(),T=ymd(n),m=n.getHours()*60+n.getMinutes(),tm=s=>{const[h,x]=s.split(':');return +h*60+ +x};
+const ev=EV().filter(e=>e.date===T),timed=ev.filter(e=>e.time),cur=timed.filter(e=>tm(e.time)<=m&&m<tm(e.time)+(e.dur||60)),nxt=timed.filter(e=>tm(e.time)>m).sort((a,b)=>tm(a.time)-tm(b.time)).slice(0,4);
+const tk=S.tasks.filter(x=>!x.done),over=tk.filter(x=>x.due&&x.due<T),tod=tk.filter(x=>x.due===T),und=tk.filter(x=>!x.due).slice(0,5);
+const R=routinesToday(T,n).filter(r=>!r.done),due=R.filter(r=>!r.time||tm(r.time)<=m+90),later=R.filter(r=>!due.includes(r));
+const foc=cur[0]?'In progress: '+cur[0].title:over[0]?'Overdue: '+over[0].title:due[0]?'Routine: '+due[0].title:tod[0]?'Next task: '+tod[0].title:nxt[0]?'Up next at '+fmtT(nxt[0].time)+': '+nxt[0].title:'Nothing is scheduled. Pick something from your task list.';
+const sec=(h,items)=>items.length?`<div class=panel style="margin-bottom:12px"><b>${h}</b>${items.join('')}</div>`:'';
+const trow=x=>`<div class=nowrow><input type=checkbox data-tk=${x.id}><span style=flex:1>${esc(x.title)}</span><small>${x.due||''}</small></div>`,erow=e=>`<div class=nowrow><span style=flex:1>${esc(e.title)}</span><small>${e.time?fmtT(e.time):'all day'}</small></div>`;
+const rrow=r=>`<div class=nowrow style="flex-direction:column;align-items:flex-start;gap:2px"><b>${esc(r.title)} <small>${r.time?fmtT(r.time):'any time'}</small></b>${r.steps.map((s,i)=>`<label><input type=checkbox data-rs=${r.id}:${i} ${r.dn.includes(i)?'checked':''}> ${esc(s)}</label>`).join('')}</div>`;
+return `<div class=focus>${esc(foc)}</div>`+sec('Happening now',cur.map(erow))+sec('Up next today',nxt.concat(ev.filter(e=>!e.time)).map(erow))+sec('Overdue',over.map(trow))+sec('Routines for now',due.map(rrow))+sec('Due today',tod.map(trow))+sec('Later today',later.map(r=>`<div class=nowrow><span style=flex:1>${esc(r.title)}</span><small>${r.time?fmtT(r.time):''}</small></div>`))+sec('Whenever you have time',und.map(trow))}
+PAGES.tasks=t=>{const c=t=='Calendar',dv=c?ymd(cal.d):t=='Now'?ymd(new Date()):'',
+bar=`<form class="add bar" id=qa><input name=title placeholder="Add…" style="flex:3"><input type=date name=date ${dv?`value=${dv}`:''}><input type=time name=time ${c?'':'hidden'}><button class=b>Add</button></form>`;
+return t=='Calendar'?calView()+bar:t=='Now'?nowView()+bar:t=='Tasks'?taskView()+bar:t=='Routines'?routinesView():calsView()};
+
+/* videos: sponsors */
+PAGES.videos=t=>{if(t!='Sponsors')return timelineView();const L=S.sponsors,tot=L.filter(s=>['Booked','Delivered','Paid'].includes(s.stage)).reduce((a,s)=>a+(+s.amount||0),0);
+return `<div class=panel style="margin-bottom:14px">Open deals <b>${L.filter(s=>s.stage!='Paid').length}</b> · Booked value <b>$${tot.toLocaleString()}</b></div>`+cards('sponsors',[['title','Brand'],['stage','','sel',['Lead','Contacted','Negotiating','Booked','Delivered','Paid']],['amount','Deal amount','number'],['due','Deadline','date'],['contact','Contact'],['notes','Deliverables and notes','area']])};
+
+/* ideation */
+const busy={};
+const idle=()=>{const a=document.activeElement;return!(a&&(/INPUT|TEXTAREA/.test(a.tagName)||a.isContentEditable))};
+const nicheBar=()=>`<div class=add><input id=niche value="${esc(S.set.niche)}" placeholder="Describe your niche: games, style, audience. The AI agents focus on this. Edit it any time." style="flex:1"></div>`;
+const age=ts=>{const d=Math.floor((Date.now()-(ts||Date.now()))/864e5);return d<1?'today':d+'d'};
+const pills=(attr,cur,L)=>L.map(([k,l,c])=>`<button class="pill ${cur==k?'on':''}" ${attr}="${k}">${l}${c!=null?` <small>${c}</small>`:''}</button>`).join('');
+function ideaCard(i){return `<div class="card idea" data-key=ideas data-id=${i.id}><button class=x data-del>×</button><h3>${esc(i.title)} <small>${age(i.ts)}</small></h3>${i.pitch?`<p>${esc(i.pitch)}</p>`:''}${i.thumb?`<p><small>Thumbnail:</small> ${esc(i.thumb)}</p>`:''}${i.why?`<p><small>Why now:</small> ${esc(i.why)}</p>`:''}${(i.sources||[]).length?`<details><summary>Checks, material and sources</summary>${i.sources.map(s=>`<a href="${esc(s.url)}" target=_blank rel=noopener>${esc(s.title||s.url)}</a>`).join('<br>')}</details>`:''}${i.status=='disliked'?`<input name=note placeholder="Why not? This teaches the scanner." value="${esc(i.note)}">`:''}<div class=tool style="margin:6px 0 0"><button class="b g ${i.status=='liked'?'on':''}" data-lk=${i.id}>Like</button><button class="b g ${i.status=='disliked'?'on':''}" data-dl=${i.id}>Dislike</button><button class="b g" data-ask=${i.id}>Ask</button></div></div>`}
+function ideasView(){const L=S.ideas,f=S.itf,c=s=>L.filter(i=>i.status==s).length,list=L.filter(i=>f=='all'||i.status==f).sort((a,b)=>(b.ts||0)-(a.ts||0));
+return nicheBar()+`<div class=tool>${pills('data-if',f,[['new','New',c('new')],['liked','Liked',c('liked')],['disliked','Disliked',c('disliked')],['all','All',L.length]])}<span class=mu style="margin-left:14px">Runs every</span><input type=range id=ir min=1 max=24 value=${S.set.every}><b id=irl>${S.set.every} ${S.set.every==1?'hour':'hours'}</b><label><input type=checkbox id=ia ${S.set.auto?'checked':''}> Auto-run</label><button class=b data-scan=ideas>${busy.ideas?'Scanning…':'Scan now'}</button></div><small>${S.set.lastScan?'Last scan: '+new Date(S.set.lastScan).toLocaleString():'No scan yet.'}</small><form class=add id=iaf style="margin-top:10px"><input name=title placeholder="Add your own idea"><input name=pitch placeholder="One-line pitch" style="flex:3"><button class=b>Add idea</button></form>`+(list.map(ideaCard).join('')||'<p class=mu>Nothing here yet. Set your niche and press Scan now.</p>')}
+function boardView(){const L=S.ideas.filter(i=>i.status=='liked');if(!L.length)return'<div class=note>Like ideas in the Ideas tab and they appear here so you can move them from Backlog to Published.</div>';
+return `<div class=kb>${STG.map(s=>{const c=L.filter(i=>(i.stage||'Backlog')==s);return `<div><h4>${s} <small>${c.length}</small></h4>${c.map(i=>`<div class=card data-key=ideas data-id=${i.id}><b>${esc(i.title)}</b>${i.thumb?`<small>${esc(i.thumb)}</small>`:''}<select name=stage>${STG.map(x=>`<option ${x==(i.stage||'Backlog')?'selected':''}>${x}</option>`).join('')}</select></div>`).join('')}</div>`}).join('')}</div>`}
+function outView(){const f=S.of;
+return nicheBar()+`<div class=tool>${pills('data-of',f,[['all','All'],['Doing well','Doing well'],['Doing badly','Doing badly']])}<button class=b data-scan=outliers>${busy.outliers?'Scanning…':'Scan for outliers'}</button></div>`+cards('outs',[['title','Video title'],['channel','Channel'],['url','Link','url'],['views','Views'],['kind','','sel',['Doing well','Doing badly']],['why','What drove the result','area']],null,0,f=='all'?null:o=>o.kind==f)}
+function patView(){return nicheBar()+`<div class=tool><button class=b data-scan=patterns>${busy.patterns?'Analyzing…':'Find patterns'}</button><small>Uses your outliers, channels, saved titles and liked ideas.</small></div>`+cards('pats',[['title','Pattern'],['detail','How it works and how to use it','area'],['ev','Evidence and examples','area']])}
+const chanView=()=>cards('chans',[['title','Channel name'],['url','Channel link','url'],['notes','What are they doing well?','area']]);
+PAGES.ideation=t=>t=='Board'?boardView():t=='Ideas'?ideasView():t=='Outliers'?outView():t=='Patterns'?patView():t=='Channels'?chanView():aiView();
+const chanCtx=()=>'SAVED CHANNELS:\n'+(S.chans.map(c=>`${c.title} ${c.url||''} ${c.notes||''}`).join('\n')||'none');
+const ideaCtx0=()=>{const L=S.ideas,f=s=>L.filter(i=>i.status==s).slice(0,15);return chanCtx()+'\nAVOID (already have):\n'+L.slice(0,60).map(i=>i.title).join('\n')+'\nLIKED:\n'+f('liked').map(i=>i.title).join('\n')+'\nDISLIKED:\n'+f('disliked').map(i=>i.title+' -- '+(i.note||'no reason given')).join('\n')};
+const patCtx0=()=>chanCtx()+'\nOUTLIERS:\n'+S.outs.map(o=>`${o.kind}: ${o.title} (${o.channel}, ${o.views}) ${o.why}`).join('\n')+'\nCOMPETITOR TITLES:\n'+S.titles.map(t=>`${t.title} (${t.chan}) ${t.note||''}`).join('\n')+'\nSAVED SHORTS NOTES:\n'+S.refs.map(r=>`${r.title}: ${r.note||''}`).join('\n')+'\nLIKED IDEAS:\n'+S.ideas.filter(i=>i.status=='liked').map(i=>i.title).join('\n')+'\nMY VIDEOS:\n'+S.vids.map(v=>`${v.title} views ${v.views||'?'} ctr ${v.ctr||'?'}`).join('\n');
+async function scan(kind,quiet){if(busy[kind])return;if(!S.set.niche.trim()){if(!quiet)toast('Describe your niche first');return}
+busy[kind]=1;if(!quiet)render();
+try{const ctx=kind=='ideas'?ideaCtx():kind=='patterns'?patCtx():chanCtx(),r=await api.aiJson({task:kind,niche:S.set.niche,ctx}),s=x=>String(x==null?'':x).trim();let n=0;
+for(const x of r){const ti=s(x.title);if(!ti)continue;
+if(kind=='ideas'){if(S.ideas.some(i=>i.title.toLowerCase()==ti.toLowerCase()))continue;S.ideas.unshift({id:uid(),title:ti,pitch:s(x.pitch),thumb:s(x.thumb),why:s(x.why),sources:(Array.isArray(x.sources)?x.sources:[]).filter(z=>z&&/^https?:/.test(z.url||'')).map(z=>({title:s(z.title),url:z.url})),status:'new',stage:'Backlog',note:'',ts:Date.now()})}
+else if(kind=='outliers')S.outs.unshift({id:uid(),title:ti,channel:s(x.channel),url:/^https?:/.test(x.url||'')?x.url:'',views:s(x.views),kind:x.kind=='bad'?'Doing badly':'Doing well',why:s(x.why)});
+else S.pats.unshift({id:uid(),title:ti,detail:s(x.detail),ev:s(x.ev)});
+n++}
+if(kind=='ideas')S.set.lastScan=Date.now();save();toast(n?`Added ${n} ${kind}`:'Nothing new found')}
+catch(e){if(kind=='ideas'){S.set.lastScan=Date.now();save()}if(!quiet)toast(em(e))}
+busy[kind]=0;if(!quiet||idle())render()}
+
+/* handlers for the new controls */
+document.addEventListener('click',e=>{const t=e.target,h=a=>t.closest('['+a+']'),v=a=>h(a).getAttribute(a),link=()=>($('#bkl').value.trim()||$('#bkdf').value.trim());
+if(h('data-if')){S.itf=v('data-if');save();render()}
+else if(h('data-of')){S.of=v('data-of');save();render()}
+else if(h('data-scan'))scan(v('data-scan'));
+else if(h('data-lk')||h('data-dl')){const k=h('data-lk')?'data-lk':'data-dl',id=v(k),i=S.ideas.find(z=>z.id===id),s=k=='data-lk'?'liked':'disliked';
+if(i){i.status=i.status==s?'new':s;save();render();if(i.status=='disliked'){const n=$('[data-id="'+id+'"] [name=note]');if(n)n.focus()}}}
+else if(h('data-ask')){const i=S.ideas.find(z=>z.id===v('data-ask'));if(i){S.nav='ideation';S.tab.ideation='Ask AI';bot='Idea generator';save();render();const q=$('#aif [name=q]');if(q){q.value='Tell me more about this idea and how to make it stronger: '+i.title+'. '+i.pitch;q.focus()}}}
+else if(h('data-rday')){const[id,d]=v('data-rday').split(':'),r=S.routines.find(z=>z.id===id);if(r){const s=r.days||'1234567';r.days=s.includes(d)?s.replace(d,''):s+d;save();render()}}
+else if(h('data-gtd')){const x=$('#gtd').value;if(x){const[y,m,d]=x.split('-');cal.d=new Date(+y,m-1,+d);render()}}
+else if(h('data-bk')){cal.bk=!cal.bk;cal.bkd=ymd(cal.d);render()}
+else if(h('data-bksave')){const d=$('#bkd').value,l=$('#bkl').value.trim(),df=$('#bkdf').value.trim();
+if((l&&!/^https?:/.test(l))||(df&&!/^https?:/.test(df)))return toast('Links must start with https://');
+if(l)S.booking[d]=l;else delete S.booking[d];S.set.bookDef=df;save();render();toast('Booking link saved')}
+else if(h('data-bkcopy')){const l=link();if(!l)return toast('No booking link saved yet');navigator.clipboard.writeText(l).then(()=>toast('Booking link copied'))}
+else if(h('data-bkopen')){const l=link();if(/^https?:/.test(l))window.open(l);else toast('No valid booking link yet')}
+else if(h('data-ts')){const n=new Date(),u=Math.floor(new Date(cal.d.getFullYear(),cal.d.getMonth(),cal.d.getDate(),n.getHours(),n.getMinutes()).getTime()/1000),x='<t:'+u+':'+v('data-ts')+'>';navigator.clipboard.writeText(x).then(()=>toast('Copied '+x))}
+else if(h('data-crefresh'))refreshCals().then(gSync).catch(x=>toast(em(x)));
+});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset||{};
+if(t.id=='niche'){S.set.niche=t.value.trim();save();toast('Niche saved')}
+else if(t.id=='ia'){S.set.auto=t.checked;save()}
+else if(d.rs!==undefined){const[id,i]=d.rs.split(':'),k=ymd(new Date())+'|'+id,a=S.rd[k]=S.rd[k]||[],x=+i,p=a.indexOf(x);p<0?a.push(x):a.splice(p,1);save();render()}
+else if(d.ctog!==undefined){if(d.ctog=='local')S.set.localOn=t.checked;else{const c=S.cals.find(z=>z.id===d.ctog);if(c)c.on=t.checked}save();d.ctog=='local'?render():gSync()}
+else if(d.cdef!==undefined){S.set.calDef=d.cdef;save()}
+else if(t.id=='bkd'){cal.bkd=t.value;render()}
+else if(t.closest('.card')&&['stage','steps','folder','plat','date','type','status','priority'].includes(t.name))render()});
+document.addEventListener('input',e=>{const t=e.target;
+if(t.id=='csq'){cal.q=t.value;const p=$('#sres');p.style.display=t.value.trim()?'':'none';p.innerHTML=srch()}
+else if(t.id=='ir'){S.set.every=+t.value;$('#irl').textContent=t.value+(t.value==1?' hour':' hours');save()}});
+document.addEventListener('submit',e=>{const f=e.target,fd=new FormData(f);
+if(f.id=='rf'){if(!String(fd.get('title')).trim())return;S.routines.unshift({id:uid(),title:fd.get('title'),time:fd.get('time')||'',days:fd.get('days')||'1234567',steps:fd.get('steps')||''});save();render()}
+else if(f.id=='iaf'){const ti=String(fd.get('title')).trim();if(!ti)return;S.ideas.unshift({id:uid(),title:ti,pitch:fd.get('pitch')||'',thumb:'',why:'',sources:[],status:'new',stage:'Backlog',note:'',ts:Date.now()});save();render()}});
+setInterval(()=>{if(S.nav=='tasks'&&curTab()=='Now'&&idle())render();if(window.api&&S.set.auto&&S.set.niche&&Date.now()-(S.set.lastScan||0)>S.set.every*36e5)scan('ideas',true)},60000);
+/* ===================== DeepLook v3 ===================== */
+const LOGO='<svg class=logo viewBox="0 0 120 80" aria-hidden=true><path fill=currentColor d="M6 40Q60-6 114 40Q60 86 6 40Z"/><path d="M36 2C52 24 40 36 60 40C80 44 68 56 84 78" style="stroke:var(--sf)" stroke-width=8.4 fill=none stroke-linecap=round /><circle cx=60 cy=40 r=18 style="fill:var(--sf)"/><path fill=currentColor d="M60 24Q62 38 76 40Q62 42 60 56Q58 42 44 40Q58 38 60 24Z"/></svg>';
+const ICO={cog:'<svg width=16 height=16 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round><circle cx=12 cy=12 r=3 /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+link:'<svg width=16 height=16 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>'};
+let KI={has:{},val:{}},TLX=null,TBR=null;const rsOpen=new Set();
+function migrate(){for(const v of S.vids){if(!v.src)v.src=v.yt?'youtube':'manual';if(v.yt&&!v.ext)v.ext=v.yt;if(!v.type)v.type='Video'}}
+const calStart=()=>cal.n==7?addD(cal.d,-((cal.d.getDay()+6)%7)):cal.d;
+
+/* ---- nav: links dropdown + settings cog at the bottom ---- */
+const PLAT=[['Instagram','#e1306c'],['TikTok','#25c4d4'],['YouTube','#ff3b30'],['Twitch','#9146ff'],['Kick','#53fc18'],['Buffer','#4f6bff'],['Custom','#8a93a5']];
+const pc=n=>(PLAT.find(p=>p[0]==n)||PLAT[6])[1];
+const lfOpen=(f,i)=>{const o=S.set.lfo||{};return o[f.id]===undefined?i==0:o[f.id]};
+function navHtml(n){const main=NAV.filter(x=>x[0]!='settings'&&x[0]!='links'),lo=!!S.set.linksOpen;
+const lk=lo?`<div class=lkp>${S.lfolders.map((f,i)=>{const L=S.links.filter(l=>l.folder===f.id),op=lfOpen(f,i);return `<div class=lkf><button data-lfo="${f.id}" class=lkh><span>${op?'▾':'▸'} ${esc(f.name)}</span><small>${L.length}</small></button>${op?(L.map(l=>`<button class=lkl data-open="${esc(l.url)}" title="${esc(l.url)}"><i style="background:${pc(l.plat)}"></i><span>${esc(l.name||l.plat)}</span></button>`).join('')||'<small class=mu style="padding:2px 12px">Empty</small>'):''}</div>`}).join('')}<button class=lkm data-nav=links>Manage links…</button></div>`:'';
+return `<nav><h1>${LOGO}<span class=l>DeepLook</span></h1><div class=nm>${main.map(x=>`<button data-nav=${x[0]} class="${x[0]===n[0]?'on':''}"><span class=l>${x[2]}</span></button>`).join('')}</div><div class=nb>${lk}<button data-lnk class="${lo?'lo':''}${n[0]=='links'?' on':''}">${ICO.link}<span class=l>Links</span><span class=ar>${lo?'▾':'▴'}</span></button><button data-nav=settings class="${n[0]=='settings'?'on':''}">${ICO.cog}<span class=l>Settings</span></button></div></nav>`}
+
+PAGES.links=()=>{const fo=f=>S.lfolders.map(x=>`<option value="${x.id}" ${x.id===f?'selected':''}>${esc(x.name)}</option>`).join(''),po=p=>PLAT.map(x=>`<option ${x[0]==p?'selected':''}>${x[0]}</option>`).join('');
+return `<p class=mu style="margin-top:0">Paste the links to your channels and tools. They show up in the Links menu at the bottom of the left bar. Keep the ones you use most in Priority.</p><form class=add id=lf><select name=plat>${po('')}</select><input name=name placeholder="Name (e.g. Buffer queue)"><input name=url placeholder="Paste link, https://…" style="flex:3"><select name=folder>${fo(S.lfolders[0]&&S.lfolders[0].id)}</select><button class=b>Add link</button></form>`+
+S.lfolders.map(f=>{const L=S.links.filter(l=>l.folder===f.id);return `<div class=panel style="margin-bottom:12px"><div class=tool style="margin:0 0 6px"><input class=lfn data-fname="${f.id}" value="${esc(f.name)}"><small>${L.length} link${L.length==1?'':'s'}</small><span style="flex:1"></span><button class=x data-delfo="${f.id}" title="Delete folder">×</button></div>${L.map(l=>`<div class="card lr" data-key=links data-id=${l.id}><i style="background:${pc(l.plat)}"></i><select name=plat>${po(l.plat)}</select><input name=name value="${esc(l.name)}" placeholder=Name><input name=url value="${esc(l.url)}" placeholder=https://… style="flex:3"><select name=folder>${fo(l.folder)}</select><button class="b g" data-open="${esc(l.url)}">Open</button><button class=x data-del>×</button></div>`).join('')||'<small class=mu>Nothing here yet.</small>'}</div>`}).join('')+
+`<form class=add id=lfa><input name=n placeholder="New folder (e.g. Clients)" style="max-width:260px"><button class="b g">Add folder</button></form>`};
+
+/* ---- videos: one scrollable timeline ---- */
+const SRC={youtube:['YouTube','#ff3b30'],twitch:['Twitch','#9146ff'],kick:['Kick','#53fc18'],instagram:['Instagram','#e1306c'],tiktok:['TikTok','#25c4d4'],manual:['Manual','#8a93a5']},TYPES=['Video','Stream','Short','Reel','Post'];
+const has=x=>x!==undefined&&x!==null&&x!=='';
+const fmtN=n=>{n=+n;return isNaN(n)?'':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?Math.round(n/1e3)+'K':n>=1e3?(n/1e3).toFixed(1)+'K':String(n)};
+const fdt=s=>{if(!s)return'No date';const[y,m,d]=s.split('-');return new Date(+y,m-1,+d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})};
+function vcard(v,T){const sc=SRC[v.src||'manual']||SRC.manual,up=v.date&&v.date>T,
+st=[['Views',has(v.views)?fmtN(v.views):''],['CTR',has(v.ctr)?v.ctr+'%':''],['Retention',has(v.ret)?v.ret:''],['Likes',has(v.likes)?fmtN(v.likes):''],['Comments',has(v.comments)?fmtN(v.comments):''],['Shares',has(v.shares)?fmtN(v.shares):'']].filter(x=>x[1]!==''),
+op=v.url?` data-open="${esc(v.url)}" title="Open"`:'',E=(l,f)=>`<label>${l}${f}</label>`;
+return `<div class="tli ${up?'up':''}"><i class=tld style="background:${sc[1]}"></i><div class=tlt>${fdt(v.date)}</div><div class=card data-key=vids data-id=${v.id}><button class=x data-del>×</button>${v.thumb?`<div class=thw${op}><img src="${esc(v.thumb)}" loading=lazy alt=""></div>`:`<div class="ph thw"${op}>${esc(v.type||'Video')}</div>`}<input name=title value="${esc(v.title)}" placeholder=Title><div class=bdg><span style="color:${sc[1]}">${sc[0]}</span><span>${esc(v.type||'Video')}</span>${v.status?`<span>${esc(v.status)}</span>`:''}${up?'<span>Upcoming</span>':''}</div>${st.length?`<div class=stats>${st.map(x=>`<div><small>${x[0]}</small><b>${esc(x[1])}</b></div>`).join('')}</div>`:''}<textarea name=notes placeholder="Notes">${esc(v.notes)}</textarea><details class=ed2><summary>Edit details</summary><div class=edg>${E('Date',fld(['date','','date'],v.date))}${E('Type',fld(['type','','sel',TYPES],v.type))}${E('Status',fld(['status','','sel',VS],v.status))}${E('Views',fld(['views','','number'],v.views))}${E('CTR %',fld(['ctr','','number'],v.ctr))}${E('Retention',fld(['ret',''],v.ret))}${E('Likes',fld(['likes','','number'],v.likes))}${E('Comments',fld(['comments','','number'],v.comments))}${E('Link',fld(['url','https://…','url'],v.url))}</div></details></div></div>`}
+function timelineView(){const T=ymd(new Date()),f=S.vf||'all',all=S.vids,cnt=k=>all.filter(v=>(v.src||'manual')==k).length,
+list=all.filter(v=>f=='all'||(v.src||'manual')==f).slice().sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')),
+tv=list.reduce((a,v)=>a+(+v.views||0),0),cl=list.filter(v=>has(v.ctr)&&!isNaN(+v.ctr)),ac=cl.length?(cl.reduce((a,v)=>a+ +v.ctr,0)/cl.length).toFixed(1)+'%':'–';
+let html='',pm='',td=false;const mark=()=>{html+='<div class=tlx id=tltoday><span>TODAY</span></div>';td=true};
+for(const v of list){const d=v.date||'';if(!td&&d&&d>T)mark();const mk=d.slice(0,7);if(mk!==pm){pm=mk;if(mk){const[y,m]=mk.split('-');html+=`<div class=tlm><span>${new Date(+y,m-1,1).toLocaleDateString(undefined,{month:'short',year:'numeric'})}</span></div>`}}html+=vcard(v,T)}
+if(!td)mark();
+return `<div class=tool>${pills('data-vf',f,[['all','All',all.length]].concat(Object.keys(SRC).filter(k=>cnt(k)).map(k=>[k,SRC[k][0],cnt(k)])))}<span style="flex:1"></span><button class="b g" data-psync=all>Sync all accounts</button></div>
+<div class=panel style="margin-bottom:12px">Views <b>${tv.toLocaleString()}</b> · Avg CTR <b>${ac}</b> · Items <b>${list.length}</b> <small class=mu>&nbsp; Connect YouTube, Twitch, Kick, Instagram and TikTok in Settings, then press Sync.</small></div>
+<details class=panel style="margin-bottom:12px"><summary style="cursor:pointer">+ Add a video, stream or post by hand</summary><form class=add data-key=vids style="margin:10px 0 0">${fld(['title','Title'])}${fld(['date','','date'])}${fld(['type','','sel',TYPES])}${fld(['status','','sel',VS])}${fld(['notes','Notes','area'])}<button class=b>Add</button></form></details>
+<div class=tltools><button class="b g" data-tls=-1>‹ Earlier</button><button class="b g" data-tltoday>Today</button><button class="b g" data-tls=1>Later ›</button><small class=mu>Scroll sideways, drag, or use the buttons. Older items are on the left.</small></div>
+<div id=tl><div class=tlrow>${html}</div></div>`}
+function tlToday(sm){const tl=$('#tl'),t=$('#tltoday');if(!tl||!t)return;tl.scrollTo({left:Math.max(0,t.offsetLeft+t.offsetWidth/2-tl.clientWidth/2),behavior:sm?'smooth':'auto'})}
+function tlInit(){const tl=$('#tl');if(!tl){TLX=null;return}if(TLX==null)tlToday();else tl.scrollLeft=TLX}
+function mergeItems(items){let n=0;for(const v of items){let x=S.vids.find(z=>z.src===v.src&&z.ext===v.ext);if(!x){x={id:uid(),src:v.src,ext:v.ext,title:v.title,status:'Published',notes:''};S.vids.push(x)}
+for(const k of['date','thumb','url','type','views','likes','comments','shares','mins'])if(has(v[k]))x[k]=v[k];for(const k of['ctr','ret'])if(has(v[k]))x[k]=v[k];n++}return n}
+async function syncAll(only){const names=only?[only]:['youtube','twitch','kick','instagram','tiktok'].filter(n=>KI[n]);if(!names.length)return toast('Connect an account first: Settings > Connections');
+toast('Syncing…');let tot=0;const errs=[];
+for(const n of names){try{const r=await api.platSync(n);tot+=mergeItems(r.items||[]);(r.warn||[]).forEach(w=>errs.push(w))}catch(e){errs.push(SRC[n][0]+': '+em(e))}}
+save();TLX=null;render();toast(tot+' items synced'+(errs.length?'. '+errs.join(' | '):''))}
+async function platConnect(n){try{toast('Finish signing in in the browser window that just opened');await api.platConnect(n);KI=await api.keysInfo();render();toast('Connected')}catch(e){toast(em(e))}}
+
+/* ---- settings: connections ---- */
+function connHtml(){const H=KI.has||{},V=KI.val||{},dot=ok=>`<i class=sd style="background:${ok?'#2dbf7a':'var(--bd)'}"></i>`,
+L=(l,id,sec,ph)=>{const kk={m:'model',aiu:'aiurl'}[id]||id;return `<label>${l} <input ${sec?'type=password':''} id=k_${id} placeholder="${H[kk]&&sec?'Saved. Paste to replace':ph||''}" value="${esc(sec?'':V[kk]||'')}"></label>`};
+return `<div class=cg><b>Connections</b><small class=mu>Type - in a field and press Save to clear it.</small>
+<div class=csec><b>${dot(KI.google)} Google (Calendar and YouTube)</b>${L('Client ID','gid',0,'Paste here')}${L('Client secret','gsec',1)}<div class=add style="margin:4px 0 0"><button class="b g" data-gconn>Connect Google</button></div></div>
+<div class=csec><b>${dot(KI.twitch)} Twitch</b>${L('Channel name','twlogin',0,'yourchannel')}${L('Client ID','twid',0,'from dev.twitch.tv/console')}${L('Client secret','twsec',1)}</div>
+<div class=csec><b>${dot(KI.kick)} Kick</b>${L('Channel name','kick',0,'yourchannel')}</div>
+<div class=csec><b>${dot(KI.instagram)} Instagram</b>${L('Access token','igtok',1)}${L('Account ID (only for Facebook-login tokens)','igid',0)}</div>
+<div class=csec><b>${dot(KI.tiktok)} TikTok</b>${L('Client key','ttkey',0)}${L('Client secret','ttsec',1)}${L('Access token (optional, instead of signing in)','tttok',1)}<div class=add style="margin:4px 0 0"><button class="b g" data-pconn=tiktok>Connect TikTok</button></div></div>
+<div class=csec><b>${dot(H.ai||V.aiprov=='custom')} AI</b><small class=mu>Any provider works. Free options: Google Gemini (aistudio.google.com/apikey), Groq (console.groq.com), OpenRouter free models, or Ollama running on your own PC. Gemini searches the web itself, the others use a built-in DuckDuckGo lookup.</small><label>Provider <select id=k_aip>${[['gemini','Google Gemini (free tier)'],['groq','Groq (free tier)'],['openrouter','OpenRouter (free models)'],['custom','Ollama or custom URL (free, local)'],['anthropic','Anthropic Claude (paid)'],['openai','OpenAI (paid)']].map(([k,l])=>`<option value=${k} ${((V.aiprov||(H.ai?'anthropic':'gemini'))==k)?'selected':''}>${l}</option>`).join('')}</select></label>${L('API key','ai',1)}${L('Model (blank = provider default)','m',0,'default')}${L('Base URL (Ollama or custom only)','aiu',0,'http://localhost:11434/v1')}</div>
+<div class=add style="margin:8px 0 0"><button class="b g" data-keys>Save keys</button></div></div>`}
+async function saveKeys(){const m={aiprov:'k_aip',aiurl:'k_aiu',ai:'k_ai',model:'k_m',gid:'k_gid',gsec:'k_gsec',twid:'k_twid',twsec:'k_twsec',twlogin:'k_twlogin',kick:'k_kick',igtok:'k_igtok',igid:'k_igid',ttkey:'k_ttkey',ttsec:'k_ttsec',tttok:'k_tttok'},o={};
+for(const x in m){const e=$('#'+m[x]);if(e){let v=e.value.trim();if(x=='kick')v=v.replace(/^https?:\/\/(www\.)?kick\.com\//i,'').replace(/\/.*$/,'');if(x=='twlogin')v=v.replace(/^https?:\/\/(www\.)?twitch\.tv\//i,'').replace(/\/.*$/,'');o[x]=v}}
+try{await api.saveKeys(o);KI=await api.keysInfo();render();toast('Saved')}catch(e){toast(em(e))}}
+
+/* ---- routines: compact list with a day popover ---- */
+const dsum=s=>{s=[...new Set((s||'').split(''))].sort().join('');return s=='1234567'?'Every day':s=='12345'?'Weekdays':s=='67'?'Weekends':!s?'No days':s.split('').map(i=>DW[i-1]).join(' ')};
+const dayPop=days=>`<span class=dp><button type=button class="pill dpb" data-dpb>${dsum(days)} ▾</button><span class=dpo><span class=dpp>${[['1234567','Every day'],['12345','Weekdays'],['67','Weekends']].map(([v,l])=>`<button type=button class="b g" data-dpre="${v}">${l}</button>`).join('')}</span><span class=dpd>${DW.map((d,i)=>`<button type=button class="dd ${(days||'').includes(i+1)?'on':''}" data-dd="${i+1}" data-dd2="${i+1}">${d.slice(0,2)}</button>`).join('')}</span></span></span>`;
+function routinesView(){const T=ymd(new Date());
+return `<form class="add rfm" id=rf><input name=title placeholder="New routine" style="flex:2"><input type=time name=time><input type=hidden name=days value=1234567>${dayPop('1234567')}<button class=b>Add</button></form><div class=rl>`+(S.routines.map(r=>{const st=steps(r),dn=S.rd[T+'|'+r.id]||[];
+return `<div class="card rr" data-key=routines data-id=${r.id}><div class=rrh><input name=title value="${esc(r.title)}" placeholder="Routine name"><input type=time name=time value="${esc(r.time||'')}">${dayPop(r.days||'1234567')}<small>${st.length?dn.length+'/'+st.length+' today':''}</small><button class=x data-del title=Delete>×</button></div><details class=rsd ${rsOpen.has(r.id)?'open':''}><summary>${st.length?st.length+' step'+(st.length>1?'s':''):'Add steps'}</summary>${st.map((s,i)=>`<label class=stp><input type=checkbox data-rs=${r.id}:${i} ${dn.includes(i)?'checked':''}> ${esc(s)}</label>`).join('')}<textarea name=steps placeholder="Steps, one per line">${esc(r.steps)}</textarea></details></div>`}).join('')||'<p class=mu>No routines yet. Add one above.</p>')+'</div>'}
+
+/* ---- notes: clickable links ---- */
+const URLT=/\b(?:https?:\/\/|www\.)[^\s<>"']+/i,hrefOf=u=>/^www\./i.test(u)?'https://'+u:u,splitUrl=m=>{const c=m.replace(/[.,;:!?)\]}]+$/,'');return[c,m.slice(c.length)]};
+function linkInline(line){let o='',i=0;line.replace(/\b(?:https?:\/\/|www\.)[^\s<>"']+/gi,(m,off)=>{const[c,t]=splitUrl(m);o+=esc(line.slice(i,off))+`<a href="${esc(hrefOf(c))}" target=_blank rel=noopener>${esc(c)}</a>`+esc(t);i=off+m.length;return m});return o+esc(line.slice(i))}
+function linkText(s){const h=s.split(/\r?\n/).map(linkInline).join('<br>');return h.endsWith('</a>')?h+'&#8203;':h}
+function linkifyRoot(root,skip){const ns=[],w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(n!==skip&&!n.parentElement.closest('a')&&URLT.test(n.nodeValue))ns.push(n);
+for(const x of ns){const t=document.createElement('template');t.innerHTML=linkInline(x.nodeValue);x.replaceWith(t.content)}return ns.length>0}
+function linkifyCaret(){const s=getSelection();if(!s.rangeCount||!s.isCollapsed)return false;const n=s.anchorNode;if(!n||n.nodeType!=3||n.parentElement.closest('a'))return false;
+const off=s.anchorOffset,txt=n.nodeValue,m=/(\b(?:https?:\/\/|www\.)[^\s<>"']+)([\s\u00a0]+)$/i.exec(txt.slice(0,off));if(!m)return false;
+const[core,tail]=splitUrl(m[1]),a=document.createElement('a');a.href=hrefOf(core);a.target='_blank';a.rel='noopener';a.textContent=core;
+const t1=document.createTextNode(txt.slice(0,m.index)),t2=document.createTextNode(tail+m[2]+txt.slice(off));n.replaceWith(t1,a,t2);
+const r=document.createRange();r.setStart(t2,tail.length+m[2].length);r.collapse(true);s.removeAllRanges();s.addRange(r);return true}
+function noteInit(){const ed=$('#ed');if(ed&&linkifyRoot(ed))sv()}
+
+/* ---- handlers ---- */
+document.addEventListener('click',e=>{const t=e.target,h=a=>t.closest&&t.closest('['+a+']'),v=a=>h(a).getAttribute(a);
+if(t.closest&&!t.closest('.dp'))$$('.dp.open').forEach(x=>x.classList.remove('open'));
+const lk=t.closest&&t.closest('#ed a');if(lk){e.preventDefault();if(/^(https?:|mailto:)/.test(lk.href))window.open(lk.href);return}
+if(h('data-open')){const u=v('data-open');if(/^(https?:|mailto:)/.test(u))window.open(u)}
+else if(h('data-lnk')){S.set.linksOpen=!S.set.linksOpen;save();render()}
+else if(h('data-lfo')){const id=v('data-lfo'),i=S.lfolders.findIndex(f=>f.id===id);S.set.lfo=S.set.lfo||{};S.set.lfo[id]=!lfOpen(S.lfolders[i],i);save();render()}
+else if(h('data-delfo')){if(S.lfolders.length<2)return toast('Keep at least one folder');const id=v('data-delfo');S.lfolders=S.lfolders.filter(f=>f.id!==id);S.links.forEach(l=>{if(l.folder===id)l.folder=S.lfolders[0].id});save();render()}
+else if(h('data-vf')){S.vf=v('data-vf');TLX=null;save();render()}
+else if(h('data-psync'))syncAll(v('data-psync')=='all'?null:v('data-psync'));
+else if(h('data-pconn'))platConnect(v('data-pconn'));
+else if(h('data-tls')){const tl=$('#tl');if(tl)tl.scrollBy({left:+v('data-tls')*tl.clientWidth*.8,behavior:'smooth'})}
+else if(h('data-tltoday'))tlToday(true);
+else if(h('data-dpb')){const p=t.closest('.dp'),o=p.classList.contains('open');$$('.dp.open').forEach(x=>x.classList.remove('open'));if(!o)p.classList.add('open')}
+else if(h('data-dd2')||h('data-dpre')){const p=t.closest('.dp'),f=t.closest('form'),c=t.closest('.card'),r=c&&S.routines.find(z=>z.id===c.dataset.id);let cur=(f?f.elements.days.value:r?r.days:'')||'';
+if(h('data-dpre'))cur=v('data-dpre');else{const d=v('data-dd2');cur=cur.includes(d)?cur.replace(d,''):cur+d}
+cur=[...new Set(cur.split(''))].sort().join('');if(!cur)return toast('Pick at least one day');
+if(f)f.elements.days.value=cur;else if(r){r.days=cur;save()}
+p.querySelector('.dpb').textContent=dsum(cur)+' ▾';$$('.dd',p).forEach(b=>b.classList.toggle('on',cur.includes(b.dataset.dd2)))}});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('rsd')){const c=d.closest('.card');if(c)d.open?rsOpen.add(c.dataset.id):rsOpen.delete(c.dataset.id)}},true);
+document.addEventListener('submit',e=>{const f=e.target,fd=new FormData(f);
+if(f.id=='lf'){let u=String(fd.get('url')).trim();if(!u)return toast('Paste a link first');if(!/^[a-z]+:\/\//i.test(u))u='https://'+u;const p=fd.get('plat');S.links.push({id:uid(),plat:p,name:String(fd.get('name')).trim()||p,url:u,folder:fd.get('folder')});save();render()}
+else if(f.id=='lfa'){const n=String(fd.get('n')).trim();if(!n)return;S.lfolders.push({id:uid(),name:n});save();render()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.fname!==undefined){const f=S.lfolders.find(z=>z.id===t.dataset.fname);if(f&&t.value.trim()){f.name=t.value.trim();save()}}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id!='ed')return;const it=e.inputType;
+if(it=='insertText'&&(e.data==' '||e.data=='\u00a0')){if(linkifyCaret())sv()}
+else if(it=='insertParagraph'||it=='insertLineBreak'){if(linkifyRoot(t,getSelection().anchorNode))sv()}});
+let drag=null;
+document.addEventListener('mousedown',e=>{const tl=e.target.closest&&e.target.closest('#tl');if(!tl||e.target.closest('input,textarea,select,button,summary,label,[data-open]'))return;drag={x:e.clientX,s:tl.scrollLeft,tl};tl.classList.add('dr')});
+document.addEventListener('mousemove',e=>{if(drag){drag.tl.scrollLeft=drag.s-(e.clientX-drag.x);e.preventDefault()}});
+document.addEventListener('mouseup',()=>{if(drag){drag.tl.classList.remove('dr');TLX=drag.tl.scrollLeft;drag=null}});
+if(window.api)api.keysInfo().then(x=>{KI=x;if(['settings','videos'].includes(S.nav))render()}).catch(()=>{});
+
+/* ===================== DeepLook v4: intelligence ===================== */
+const fmtT=t=>{if(!t)return'';const[h,m]=String(t).split(':').map(Number);if(isNaN(h))return t;if(S.set.h24)return p2(h)+':'+p2(m||0);return(h%12||12)+(m?':'+p2(m):'')+' '+(h<12?'AM':'PM')};
+const sgn=n=>(n>=0?'+':'−')+fmtN(Math.abs(n));
+const med=a=>{a=a.filter(x=>x!=null&&!isNaN(x)).sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:0};
+const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+const FP=[['YouTube','#ff3b30'],['Instagram','#e1306c'],['TikTok','#25c4d4'],['Twitch','#9146ff'],['Kick','#53fc18'],['X','#a0a8b8'],['Facebook','#1877f2'],['Discord','#5865f2'],['Other','#8a93a5']];
+const fpc=n=>(FP.find(p=>p[0]==n)||FP[8])[1];
+const IC={users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',eye:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',trend:'<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>',play:'<polygon points="5 3 19 12 5 21 5 3"/>',zap:'<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>'};
+const ic=(n,c)=>`<span class=ki style="color:${c};background:color-mix(in srgb,${c} 18%,transparent)"><svg width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round>${IC[n]}</svg></span>`;
+const dl=n=>n==null?'<span class="dl na" title="Shows after DeepLook has saved counts on two different days">–</span>':`<span class="dl ${n>=0?'up':'dn'}">${sgn(n)}</span>`;
+const kpi=(i,c,v,l,b)=>`<div class=kpi><div class=kt>${ic(i,c)}${b||''}</div><div class=kv>${v}</div><div class=kl>${l}</div></div>`;
+const mon=x=>addD(x,-((x.getDay()+6)%7));
+const dayN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+/* followers + history */
+function snap(){const d=ymd(new Date()),c={};S.fol.forEach(f=>c[f.id]=+f.count||0);const s=S.fh.find(x=>x.d===d);if(s)s.c=c;else S.fh.push({d,c});S.fh.sort((a,b)=>a.d.localeCompare(b.d));if(S.fh.length>800)S.fh.shift()}
+function folDelta(f,days=7){if(!S.fh.length)return null;const lim=ymd(addD(new Date(),-days));let base=null;for(const s of S.fh)if(s.d<=lim&&s.c[f.id]!=null)base=s.c[f.id];
+if(base==null){const e=S.fh.find(s=>s.c[f.id]!=null&&s.d<ymd(new Date()));if(!e)return null;base=e.c[f.id]}return(+f.count||0)-base}
+const folTot=()=>S.fol.reduce((s,f)=>s+(+f.count||0),0);
+async function folRefresh(){try{toast('Reading follower counts…');const r=await api.followers(),N={youtube:'YouTube',instagram:'Instagram',tiktok:'TikTok',kick:'Kick'};let n=0;
+for(const k in r.out){const p=N[k];let f=S.fol.find(z=>z.plat==p);if(!f){f={id:uid(),plat:p,name:'',count:0};S.fol.push(f)}f.count=r.out[k].count;f.auto=true;if(!f.name)f.name=r.out[k].name||'';n++}
+snap();save();render();toast(n?`Updated ${n} platform${n>1?'s':''}. Twitch and others are entered by hand.`+(r.warn.length?' '+r.warn.join(' | '):''):(r.warn.join(' | ')||'Nothing to read yet. Connect accounts in Settings, or type counts in by hand.'))}catch(e){toast(em(e))}}
+
+/* ---------- metrics (measured data only) ---------- */
+const isSF=v=>v.type=='Short'||v.type=='Reel';
+function AN(){const V=S.vids,T=ymd(new Date()),w0=ymd(addD(new Date(),-6)),num=x=>parseFloat(String(x)),pub=V.filter(v=>v.date&&v.date<=T),W=pub.filter(v=>v.date>=w0),
+vv=V.filter(v=>has(v.views)&&!isNaN(+v.views)),cl=V.filter(v=>has(v.ctr)&&!isNaN(+v.ctr)),rl=V.filter(v=>has(v.ret)&&!isNaN(num(v.ret))),byP={};
+for(const v of vv){const k=v.src||'manual',o=byP[k]=byP[k]||{views:0,n:0,eng:0,engN:0};o.views+=+v.views;o.n++;if(+v.views>0&&(has(v.likes)||has(v.comments)||has(v.shares))){o.eng+=((+v.likes||0)+(+v.comments||0)+(+v.shares||0))/(+v.views);o.engN++}}
+return{pub,W,vv,tv:vv.reduce((a,v)=>a+ +v.views,0),ctr:avg(cl.map(v=>+v.ctr)),ctrN:cl.length,ret:avg(rl.map(v=>num(v.ret))),retN:rl.length,cl,rl,num,mins:V.reduce((a,v)=>a+(+v.mins||0),0),byP,
+wLong:W.filter(v=>!isSF(v)).length,wShort:W.filter(isSF).length,top:vv.slice().sort((a,b)=>b.views-a.views)}}
+function weeklyViews(n=12){const now=mon(new Date()),b=[];for(let i=n-1;i>=0;i--)b.push({d:ymd(addD(now,-7*i)),v:0,n:0});
+for(const v of S.vids){if(!v.date)continue;const x=b.find(z=>z.d===ymd(mon(new Date(v.date+'T00:00:00'))));if(x){x.v+=+v.views||0;x.n++}}return b}
+function lineChart(b){const W=660,H=210,L=40,R=12,mx=Math.max(1,...b.map(x=>x.v)),X=i=>L+i*(W-L-R)/Math.max(1,b.length-1),Y=v=>H-26-(v/mx)*(H-52);
+const pts=b.map((x,i)=>[X(i),Y(x.v)]),path=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' '),area=path+` L${X(b.length-1)} ${H-26} L${X(0)} ${H-26}Z`;
+const lab=d=>{const[y,m,dd]=d.split('-');return new Date(+y,m-1,+dd).toLocaleDateString(undefined,{month:'short',day:'numeric'})};
+return `<svg viewBox="0 0 ${W} ${H}" class=lc><defs><linearGradient id=lg x1=0 y1=0 x2=0 y2=1><stop offset=0 stop-color="var(--ac)" stop-opacity=".35"/><stop offset=1 stop-color="var(--ac)" stop-opacity="0"/></linearGradient></defs>${[0,1,2,3].map(i=>{const y=Y(mx*i/3);return `<line x1=${L} x2=${W-R} y1=${y} y2=${y} stroke="var(--bd)" /><text x=${L-6} y=${y+4} text-anchor=end class=ax>${fmtN(Math.round(mx*i/3))}</text>`}).join('')}<path d="${area}" fill="url(#lg)"/><path d="${path}" fill=none stroke="var(--ac)" stroke-width=2.5 stroke-linejoin=round />${b.map((x,i)=>`<circle cx=${pts[i][0]} cy=${pts[i][1]} r=4 fill="var(--bg)" stroke="var(--ac)" stroke-width=2><title>Week of ${lab(x.d)}: ${x.v.toLocaleString()} views on ${x.n} item${x.n==1?'':'s'} published</title></circle>`).join('')}${[0,Math.floor((b.length-1)/2),b.length-1].map((i,j)=>`<text x=${X(i)} y=${H-6} text-anchor=${j==0?'start':j==2?'end':'middle'} class=ax>${lab(b[i].d)}</text>`).join('')}</svg>`}
+function insights(){const a=AN(),o={top:null,need:null,notes:[]};
+if(a.top[0])o.top=a.top[0];
+if(a.cl.length>2){const lo=a.cl.slice().sort((x,y)=>x.ctr-y.ctr)[0];if(lo.ctr<a.ctr*0.8)o.need=`Low CTR on “${lo.title}” (${(+lo.ctr).toFixed(1)}% vs ${a.ctr.toFixed(1)}% average)`}
+if(!o.need&&a.rl.length>2){const lo=a.rl.slice().sort((x,y)=>a.num(x.ret)-a.num(y.ret))[0];if(a.num(lo.ret)<a.ret*0.8)o.need=`Low retention on “${lo.title}” (${lo.ret} vs ${a.ret.toFixed(0)}% average)`}
+const dw={};for(const v of a.vv)if(v.date){const d=new Date(v.date+'T00:00:00').getDay();(dw[d]=dw[d]||[]).push(+v.views)}
+const best=Object.entries(dw).filter(([k,x])=>x.length>=2).sort((x,y)=>avg(y[1])-avg(x[1]))[0];if(best)o.day=[dayN[best[0]],avg(best[1]),best[1].length];
+const ty={};for(const v of a.vv){(ty[v.type||'Video']=ty[v.type||'Video']||[]).push(+v.views)}const bt=Object.entries(ty).filter(([k,x])=>x.length>=2).sort((x,y)=>avg(y[1])-avg(x[1]))[0];if(bt)o.type=[bt[0],avg(bt[1]),bt[1].length];
+if(a.wLong&&a.wShort<a.wLong*3)o.notes.push(`${a.wShort} short-form vs ${a.wLong} long-form this week`);
+return o}
+
+/* ---------- Analytics tab ---------- */
+function analyticsView(){const a=AN(),F=S.fol,tot=folTot(),anyD=F.some(f=>folDelta(f)!=null),dT=anyD?F.reduce((s,f)=>s+(folDelta(f)||0),0):null,ins=insights(),wb=weeklyViews();
+const hrs=a.mins?Math.round(a.mins/60):null,srcOf={YouTube:'youtube',Instagram:'Instagram'};
+const kp=kpi('users','#8b7bff',F.length?tot.toLocaleString():'–','Total followers',F.length?dl(dT):'')+kpi('eye','#4c8dff',a.vv.length?fmtN(a.tv):'–','Total views')+kpi('clock','#2dbf7a',hrs!=null?hrs.toLocaleString()+' h':'–','YouTube watch time')+kpi('target','#ffb020',a.ctr!=null?a.ctr.toFixed(1)+'%':'–','Avg YouTube CTR')+kpi('trend','#ff6b9a',a.ret!=null?a.ret.toFixed(0)+'%':'–','Avg retention')+kpi('play','#25c4d4',a.W.length,'Published this week',`<span class="dl na">${a.wLong} long · ${a.wShort} short</span>`);
+const plats=[...new Set(F.map(f=>f.plat).concat(Object.keys(a.byP).map(k=>(SRC[k]||[''])[0]).filter(Boolean)))];
+const pc=plats.map(p=>{const fs=F.filter(f=>f.plat==p),sk=Object.keys(SRC).find(k=>SRC[k][0]==p),o=sk&&a.byP[sk],cnt=fs.reduce((s,f)=>s+(+f.count||0),0),d=fs.some(f=>folDelta(f)!=null)?fs.reduce((s,f)=>s+(folDelta(f)||0),0):null;
+return `<div class=pc><div class=pch><i style="background:${fpc(p)}"></i><div><b>${p}</b><small>${esc(fs.map(f=>f.name).filter(Boolean).join(', '))}</small></div>${fs.length?dl(d):''}</div><div class=pr><span>Followers</span><b>${fs.length?cnt.toLocaleString():'–'}</b></div><div class=pr><span>Views (synced)</span><b>${o?fmtN(o.views):'–'}</b></div><div class=pr><span>Avg views / item</span><b>${o?fmtN(o.views/o.n):'–'}</b></div><div class=pr><span>Engagement</span><b class=acc>${o&&o.engN?(o.eng/o.engN*100).toFixed(1)+'%':'–'}</b></div></div>`}).join('');
+const t0=a.top[0],tmed=med(a.vv.filter(v=>(v.type||'Video')==(t0&&t0.type||'Video')).map(v=>+v.views));
+const hl=`<div class=hls><div class="hl h1"><b>Best performing</b><span>${t0?esc(t0.title.slice(0,60)):'–'}</span>${t0?`<small>${fmtN(t0.views)} views${tmed&&t0.views>tmed?` · ${(t0.views/tmed).toFixed(1)}x typical ${esc((t0.type||'video').toLowerCase())}`:''}</small>`:''}</div><div class="hl h2"><b>Best day to publish</b><span>${ins.day?ins.day[0]:'–'}</span><small>${ins.day?`avg ${fmtN(ins.day[1])} views over ${ins.day[2]} items`:'needs a few more synced items'}</small></div><div class="hl h3"><b>Strongest format</b><span>${ins.type?ins.type[0]:'–'}</span><small>${ins.type?`avg ${fmtN(ins.type[1])} views over ${ins.type[2]} items`:'needs a few more synced items'}</small></div></div>`;
+const side=`<div class=panel><b>Insights</b> <small class=mu>from your measured data</small><div class="ins g"><b>Top performing</b>${ins.top?`<div>${esc(ins.top.title)}<small>${fmtN(ins.top.views)} views</small></div>`:'<small>No synced items yet</small>'}</div><div class="ins w"><b>Needs improvement</b><div>${ins.need?esc(ins.need):'<small>Nothing stands out, or CTR/retention are not synced yet</small>'}</div></div><div class="ins"><b>Notes</b>${ins.notes.map(n=>`<div>${esc(n)}</div>`).join('')||'<small>None this week</small>'}</div><small class=mu>These are calculated, not AI. For ideas to act on, open Roadmap.</small></div>`;
+const fl=`<div class=panel style="margin-top:14px"><div class=tool style="margin:0 0 8px"><b>Followers</b><span class=mu>${tot.toLocaleString()} total</span><span style="flex:1"></span><button class="b g" data-fref>Refresh from accounts</button></div><small class=mu>Edit any number or add a platform. DeepLook saves a daily snapshot so gains show up here and in your briefing.</small>${F.map(f=>`<div class="card lr" data-key=fol data-id=${f.id}><i style="background:${fpc(f.plat)}"></i><select name=plat>${FP.map(p=>`<option ${p[0]==f.plat?'selected':''}>${p[0]}</option>`).join('')}</select><input name=name value="${esc(f.name)}" placeholder="@handle (optional)"><input name=count type=number min=0 value="${esc(f.count)}" style="width:130px" title="${f.auto?'Filled from the platform':'Entered by hand'}">${dl(folDelta(f))}<button class=x data-del>×</button></div>`).join('')}<form class="add" data-key=fol style="margin:10px 0 0"><select name=plat>${FP.map(p=>`<option>${p[0]}</option>`).join('')}</select><input name=name placeholder="@handle (optional)"><input name=count type=number min=0 placeholder="Follower count"><button class=b>Add platform</button></form></div>`;
+return `<div class=kpis>${kp}</div><div class=dash><div><div class=panel><div class=tool style="margin:0 0 6px"><b>Performance overview</b><small class=mu>Views on items by the week they were published</small></div>${a.vv.length?lineChart(wb):'<p class=mu>Sync your accounts in Videos to see this chart.</p>'}</div>${hl}<div class=tool style="margin:14px 0 8px"><b>Platforms</b></div><div class=pcards>${pc||'<p class=mu>Add your follower counts below or sync accounts.</p>'}</div>${fl}</div><div>${side}</div></div>`}
+
+/* ---------- competitors ---------- */
+const STOP=new Set('the a an and or of to in on at for with from by is are was were be i my me you your we our it its this that these those how why what when who which new best ever first last all one two vs into out up down over after before just not no yes can will do did does done get got make made full part ep episode gameplay game games playing play played walkthrough reaction video official trailer live stream shorts short look looks review thing things everything something'.split(' '));
+const toks=t=>String(t).toLowerCase().replace(/[^a-z0-9' ]+/g,' ').split(/\s+/).filter(Boolean);
+function grams(title){const w=toks(title),o=new Set();for(let n=1;n<=3;n++)for(let i=0;i+n<=w.length;i++){const g=w.slice(i,i+n);if(STOP.has(g[0])||STOP.has(g[n-1])||g.every(x=>STOP.has(x)))continue;if(n==1&&g[0].length<5)continue;o.add(g.join(' '))}return o}
+const compVids=()=>S.chans.flatMap(c=>(c.vids||[]).map(v=>({...v,ch:c.title||c.yt||'?',cid:c.id})));
+function dedupe(L){const kept=[];for(const x of L.sort((a,b)=>b.g.length-a.g.length)){if(kept.some(k=>k.g.includes(x.g)&&k.n>=x.n))continue;kept.push(x)}return kept}
+function sharedTopics(days=14){const lim=ymd(addD(new Date(),-days)),M={};for(const v of compVids().filter(v=>v.date>=lim))for(const g of grams(v.title)){const o=M[g]=M[g]||{g,chs:new Set(),vids:[]};o.chs.add(v.cid);o.vids.push(v)}
+return dedupe(Object.values(M).filter(o=>o.chs.size>=2).map(o=>({...o,n:o.chs.size}))).sort((a,b)=>b.n-a.n||b.vids.length-a.vids.length).slice(0,6).map(o=>{const vs=o.vids.slice().sort((a,b)=>a.date.localeCompare(b.date));let w48=false;for(let i=0;i<vs.length;i++)for(let j=i+1;j<vs.length;j++)if(vs[i].cid!==vs[j].cid&&(new Date(vs[j].date)-new Date(vs[i].date))<=2*864e5)w48=true;return{...o,vids:vs,w48}})}
+function topicsOf(c,days=30){const lim=ymd(addD(new Date(),-days)),M={};for(const v of(c.vids||[]).filter(v=>v.date>=lim))for(const g of grams(v.title)){const o=M[g]=M[g]||{g,n:0};o.n++}return dedupe(Object.values(M).filter(o=>o.n>=2)).sort((a,b)=>b.n-a.n).slice(0,6).map(o=>o.g)}
+function upl(c){const V=c.vids||[],lim=ymd(addD(new Date(),-30)),n=V.filter(v=>v.date>=lim).length;return{n,pw:n/4.3,last:V.map(v=>v.date).sort().pop()}}
+function fastVids(){const out=[];for(const c of S.chans){const V=c.vids||[],old=V.filter(v=>(Date.now()-new Date(v.date))/864e5>14),m=med(old.map(v=>v.views));if(!m||old.length<4)continue;
+for(const v of V){const age=Math.max(1,Math.round((Date.now()-new Date(v.date))/864e5)),r=v.views/m;if((age<=14&&r>=1)||(age>14&&r>=2.5))out.push({...v,ch:c.title||c.yt,cid:c.id,age,ratio:r,fast:age<=14})}}return out.sort((a,b)=>b.ratio-a.ratio).slice(0,8)}
+const FE={'starts with a number':t=>/^\d/.test(t),'is a question':t=>/\?/.test(t),'uses brackets':t=>/[\[(]/.test(t),'has an ALL-CAPS word':t=>/\b[A-Z]{3,}\b/.test(t),'first person (I / My)':t=>/\b(I|My|I'm|I've)\b/.test(t),'uses an ellipsis':t=>/\.\.\.|…/.test(t),'over 60 characters':t=>t.length>60};
+function featRates(L){const o={};for(const k in FE)o[k]=L.length?L.filter(v=>FE[k](v.title)).length/L.length:0;return o}
+function compStructures(){const V=compVids().filter(v=>v.views>0);if(V.length<12)return[];const top=V.slice().sort((a,b)=>b.views-a.views).slice(0,Math.ceil(V.length/4)),ra=featRates(V),rt=featRates(top);
+return Object.keys(FE).map(k=>({k,all:ra[k],top:rt[k]})).filter(x=>x.top>=0.25&&x.top>=x.all*1.4).sort((a,b)=>b.top/Math.max(.01,b.all)-a.top/Math.max(.01,a.all)).slice(0,3)}
+function weeklyReport(){const V=compVids(),w0=ymd(addD(new Date(),-7)),nw=V.filter(v=>v.date>=w0).sort((a,b)=>b.date.localeCompare(a.date)),tp=sharedTopics(14),fv=fastVids(),S2=compStructures(),sec=[],act=[];
+sec.push({h:'New uploads this week',items:nw.length?[`${nw.length} new upload${nw.length>1?'s':''} across ${new Set(nw.map(v=>v.cid)).size} tracked creator${new Set(nw.map(v=>v.cid)).size>1?'s':''}`].concat(nw.slice(0,6).map(v=>`${v.ch}: ${v.title} (${fmtN(v.views)} views)`)):['No new uploads found since the last scan']});
+sec.push({h:'Games and topics several creators cover',items:tp.length?tp.map(t=>`${t.n} tracked creators uploaded videos about “${t.g}” ${t.w48?'within 48 hours of each other':'in the last 14 days'}`):['No shared topic across two or more creators yet']});
+sec.push({h:'Videos gaining views quickly',items:fv.length?fv.slice(0,5).map(v=>`${v.ch}: “${v.title}” has ${fmtN(v.views)} views after ${v.age} day${v.age>1?'s':''}, ${v.ratio.toFixed(1)}x that channel’s typical video`):['Nothing is beating its channel’s typical views yet']});
+if(S2.length)sec.push({h:'Title structures among their best videos',items:S2.map(x=>`${Math.round(x.top*100)}% of the top quarter “${x.k}” vs ${Math.round(x.all*100)}% of all`)});
+sec.push({h:'Upload frequency',items:S.chans.filter(c=>c.vids&&c.vids.length).map(c=>{const u=upl(c);return `${c.title||c.yt}: ${u.pw.toFixed(1)} per week, last upload ${u.last?fdt(u.last):'–'}`})});
+tp.slice(0,2).forEach(t=>act.push(`Look into “${t.g}” and find an original angle (hypothesis: early coverage can capture search demand)`));if(fv[0])act.push(`Study the title and thumbnail of “${fv[0].title}” (${fv[0].ch})`);
+return{sec,act}}
+function reportHtml(){if(!compVids().length)return '<div class=note>Scan your competitors to get a weekly report: new uploads, shared topics, fast risers and title structures.</div>';const r=weeklyReport();
+return `<div class=panel style="margin-bottom:14px"><div class=tool style="margin:0 0 4px"><b>Weekly competitor report</b><small class=mu>calculated from public upload data</small><span style="flex:1"></span><button class="b g" data-cai>${busy.cai?'Writing…':'AI write-up'}</button></div>${r.sec.map(s=>`<div class=rs><b>${s.h}</b><ul>${s.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`).join('')}${r.act.length?`<div class=rs><b>Suggested actions <span class="bd2">hypothesis</span></b><ul>${r.act.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`:''}${S.set.compAI?`<div class="rs ai"><b>AI write-up <span class="bd2">interpretation, not data</span></b><div>${esc(S.set.compAI.text).replace(/\n/g,'<br>')}</div></div>`:''}</div>`}
+function compCard(c){const V=(c.vids||[]).slice().sort((a,b)=>b.date.localeCompare(a.date)),u=upl(c),tp=topicsOf(c),hot=new Set(fastVids().filter(v=>v.cid==c.id).map(v=>v.id));
+return `<div class="card comp" data-key=chans data-id=${c.id}><button class=x data-del>×</button><input name=title value="${esc(c.title)}" placeholder="Creator name"><input name=handle value="${esc(c.handle||'')}" placeholder="YouTube @handle or channel link">${c.err?`<small style="color:#ff5a4d">⚠ ${esc(c.err)}</small>`:''}${c.scan?`<small class=mu>YouTube channel: ${esc(c.yt||'')}${c.subs!=null?' · '+fmtN(c.subs)+' subs':''} · ${u.pw.toFixed(1)} uploads/week · last ${u.last?fdt(u.last):'–'}</small>`:'<small class=mu>Not scanned yet</small>'}${tp.length?`<div class=bdg>${tp.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}<div class=cvs>${V.slice(0,6).map(v=>`<div class="cv ${hot.has(v.id)?'hot':''}" data-open="https://youtu.be/${v.id}" title="${esc(v.title)} (${fdt(v.date)})"><img src="${esc(v.thumb)}" loading=lazy alt=""><small>${hot.has(v.id)?'▲ ':''}${fmtN(v.views)}</small></div>`).join('')}</div><textarea name=notes placeholder="What are they doing well?">${esc(c.notes)}</textarea></div>`}
+function compView(){const names=['heyyvance','keemsama','xKarutaClanx','KingWoolz'].filter(s=>!S.chans.some(c=>[c.handle,c.title].some(x=>String(x||'').replace('@','').toLowerCase()==s.toLowerCase())));const last=Math.max(0,...S.chans.map(c=>c.scan||0));
+return `<div class=tool><button class=b data-cscan>${busy.cscan?'Scanning…':'Scan competitors'}</button><small class=mu>Reads each creator’s public YouTube uploads using your Google login. ${last?'Last scan: '+new Date(last).toLocaleString():'Not scanned yet.'}</small></div>${names.length?`<div class=tool><span class=mu>Quick add:</span>${names.map(s=>`<button class=pill data-cadd="${s}">${s}</button>`).join('')}</div>`:''}<form class=add id=cf>${fld(['title','Creator name'])}${fld(['handle','YouTube @handle or channel link'])}<button class=b>Add creator</button></form>${reportHtml()}<div class=grid style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">${S.chans.map(compCard).join('')||'<p class=mu>Add the creators you want to watch.</p>'}</div>`}
+async function cscan(){if(busy.cscan)return;if(!S.chans.length)return toast('Add a creator first');busy.cscan=1;render();
+try{const r=await api.compScan(S.chans.map(c=>({id:c.id,handle:c.handle||c.url||c.title,cid:c.cid})));for(const x of r){const c=S.chans.find(z=>z.id===x.id);if(!c)continue;if(x.error){c.err=x.error;continue}delete c.err;c.cid=x.cid;c.yt=x.title;c.subs=x.subs;c.vids=x.vids;c.scan=Date.now()}save();toast('Scan finished')}catch(e){toast(em(e))}busy.cscan=0;render()}
+
+/* ---------- knowledge base (feeds every AI worker) ---------- */
+function kbContext(q){const a=AN(),L=[],t=(h,x)=>{if(x&&x.length)L.push(h+':\n'+(Array.isArray(x)?x.join('\n'):x))},vl=v=>`${v.title} | ${v.type||'Video'} | ${v.views||0} views${has(v.ctr)?' | CTR '+v.ctr+'%':''}${has(v.ret)?' | retention '+v.ret:''}`;
+t('CHANNEL ANALYTICS (measured)',[`items synced: ${a.vv.length}; total views ${a.tv}`,a.ctr!=null?`avg CTR ${a.ctr.toFixed(1)}% over ${a.ctrN} videos`:'',a.ret!=null?`avg retention ${a.ret.toFixed(0)}% over ${a.retN} videos`:'',`published in the last 7 days: ${a.wLong} long-form, ${a.wShort} short-form`].filter(Boolean));
+t('MY TOP VIDEOS (measured)',a.top.slice(0,10).map(vl));t('MY WEAKEST VIDEOS (measured)',a.top.length>12?a.top.slice(-5).reverse().map(vl):[]);
+if(a.vv.length>=8){const tq=a.top.slice(0,Math.ceil(a.vv.length/4)),ra=featRates(a.vv),rt=featRates(tq);t('TITLE STRUCTURES IN MY TOP QUARTER (measured)',Object.keys(FE).filter(k=>rt[k]>=.25&&rt[k]>ra[k]*1.3).map(k=>`${Math.round(rt[k]*100)}% of top videos ${k} vs ${Math.round(ra[k]*100)}% of all`))}
+t('PREFERRED FORMATS (written by me)',S.set.formats);
+t('THUMBNAIL REFERENCE NOTES (written by me)',S.thumbs.filter(x=>x.note||x.chan).slice(0,20).map(x=>`${x.chan||'?'}: ${x.note||''}`));
+t('COMPETITOR NOTES (written by me)',S.chans.filter(c=>c.notes).map(c=>`${c.title}: ${c.notes}`));
+t('COMPETITOR VIDEOS GAINING VIEWS (measured)',fastVids().slice(0,6).map(v=>`${v.ch}: ${v.title} | ${v.views} views in ${v.age} days`));
+t('TOPICS SEVERAL COMPETITORS COVER (measured)',sharedTopics(14).map(x=>`${x.g} (${x.n} creators)`));
+const w=toks(q||'').filter(x=>x.length>=4&&!STOP.has(x));if(w.length)t('COMPETITOR VIDEOS MATCHING THIS REQUEST (measured)',compVids().filter(v=>w.some(x=>v.title.toLowerCase().includes(x))).sort((x,y)=>y.views-x.views).slice(0,8).map(v=>`${v.ch}: ${v.title} | ${v.views} views | ${v.date}`));
+t('MY BEST SHORT-FORM (measured)',a.top.filter(isSF).slice(0,5).map(vl));
+t('AUDIENCE FEEDBACK (written by me)',S.fb.slice(0,15).map(x=>x.text+(x.src?' ['+x.src+']':'')));
+t('COMPLETED EXPERIMENTS (written by me)',S.exps.filter(x=>x.status!='Dropped').slice(0,10).map(x=>`${x.title}: hypothesis ${x.hyp||'-'}; result ${x.result||'pending'}`));
+t('PREVIOUS AI RECOMMENDATIONS (hypotheses, NOT data)',S.ailog.slice(0,8).map(x=>x.title).concat(S.ideas.filter(i=>i.status=='liked').slice(0,6).map(i=>'liked idea: '+i.title),S.ideas.filter(i=>i.status=='disliked').slice(0,6).map(i=>'disliked idea: '+i.title+' -- '+(i.note||''))));
+return 'CREATOR KNOWLEDGE BASE. Lines marked measured come from real analytics. Lines marked hypothesis are unverified AI output. For every conclusion cite the measured item that supports it, or label it a hypothesis.\n\n'+L.join('\n\n').slice(0,7000)}
+const logAI=(kind,title,body)=>{S.ailog.unshift({id:uid(),ts:Date.now(),kind,title:String(title).slice(0,120),body:String(body||'').slice(0,800)});S.ailog=S.ailog.slice(0,60)};
+const jparse=t=>{const a=t.indexOf('[{'),b=t.lastIndexOf('}]');if(a<0||b<a)throw new Error('The AI did not return a usable list. Try again, or pick a stronger model in Settings.');try{return JSON.parse(t.slice(a,b+2))}catch(x){throw new Error('The AI returned malformed data. Try again.')}};
+const aiRun=(prompt,max,web)=>api.run({system:'You are a careful analyst for a content creator. Never invent numbers. Separate measured facts from hypotheses.',prompt,max:max||2500,web:!!web});
+
+/* ---------- growth roadmap ---------- */
+function roadCands(){const a=AN(),c=[],ins=insights(),low=(L,f,n=3)=>L.slice().sort((x,y)=>f(x)-f(y)).slice(0,n);
+if(a.retN)c.push({key:'ret',score:a.ret<50?90-a.ret:30,title:'Improve opening retention',benefit:'More of each video watched, which usually supports recommendations',reason:`Average view percentage is ${a.ret.toFixed(0)}% across ${a.retN} videos`,evidence:low(a.rl,v=>a.num(v.ret)).map(v=>`“${v.title}”: retention ${v.ret}`).concat([`Average ${a.ret.toFixed(0)}% over ${a.retN} videos`]),action:'Re-watch the first 30 seconds of the three lowest-retention videos, cut the slowest part and open on the payoff or threat.'});
+if(a.ctrN)c.push({key:'ctr',score:a.ctr<5?85-a.ctr*3:25,title:'Improve thumbnail readability and titles',benefit:'More clicks from the same impressions',reason:`Average CTR is ${a.ctr.toFixed(1)}% across ${a.ctrN} videos`,evidence:low(a.cl,v=>+v.ctr).map(v=>`“${v.title}”: CTR ${(+v.ctr).toFixed(1)}%`).concat([`Average ${a.ctr.toFixed(1)}% over ${a.ctrN} videos`]),action:'Rework the thumbnails of the lowest-CTR videos: bigger subject, fewer words, higher contrast. Test one at a time.'});
+if(a.wLong>0&&a.wShort<a.wLong*3)c.push({key:'shorts',score:70,title:'Create three Shorts from every long-form upload',benefit:'More discovery from the same footage',reason:`Last 7 days: ${a.wLong} long-form vs ${a.wShort} short-form published`,evidence:[`${a.wLong} long-form and ${a.wShort} short-form in the last 7 days`].concat(a.top.filter(isSF).slice(0,2).map(v=>`Best short-form: “${v.title}” (${fmtN(v.views)} views)`)),action:'After each long upload, cut its three strongest moments into Shorts or Reels within 48 hours.'});
+const ds=a.pub.map(v=>v.date).sort();if(ds.length>=3){const gap=Math.round((Date.now()-new Date(ds[ds.length-1]))/864e5);if(gap>=10)c.push({key:'cadence',score:60+Math.min(20,gap),title:'Publish consistently again',benefit:'Regular uploads keep the audience returning',reason:`The last upload was ${gap} days ago`,evidence:[`Last upload ${fdt(ds[ds.length-1])} (${gap} days ago)`,`${ds.length} items in your history`],action:'Set the next two upload dates in the Timeline and work backwards from them.'})}
+if(ins.type)c.push({key:'format',score:55,title:`Make more ${ins.type[0].toLowerCase()} content`,benefit:'Lean into the format that already earns more views',reason:`${ins.type[0]} items average ${fmtN(ins.type[1])} views, the best of your formats`,evidence:[`${ins.type[2]} ${ins.type[0]} items averaging ${fmtN(ins.type[1])} views`],action:`Plan your next three uploads as ${ins.type[0].toLowerCase()} items and compare them to this average.`});
+sharedTopics(14).slice(0,2).forEach(t=>c.push({key:'topic:'+t.g,score:65+t.n*3,title:`Research “${t.g}” before it peaks`,benefit:'Early coverage of a topic several creators are already on',reason:`${t.n} tracked creators published about it ${t.w48?'within 48 hours':'in the last 14 days'}`,evidence:t.vids.slice(0,4).map(v=>`${v.ch}: “${v.title}” (${fmtN(v.views)} views, ${fdt(v.date)})`),action:'Check what is missing from those videos and write down one original angle.'}));
+const gr=S.fol.map(f=>({f,d:folDelta(f)})).filter(x=>x.d!=null).sort((x,y)=>x.d-y.d)[0];if(gr&&S.fol.length>1)c.push({key:'growth:'+gr.f.plat,score:45,title:`Grow ${gr.f.plat}`,benefit:'Balance growth across platforms',reason:`${gr.f.plat} changed ${sgn(gr.d)} followers, the lowest of your platforms`,evidence:S.fol.map(f=>`${f.plat}: ${(+f.count||0).toLocaleString()} (${folDelta(f)==null?'no change data':sgn(folDelta(f))})`),action:`Post to ${gr.f.plat} on the days you publish long-form and link back.`});
+if(a.vv.length>=8){const tq=a.top.slice(0,Math.ceil(a.vv.length/4)),ra=featRates(a.vv),rt=featRates(tq),b=Object.keys(FE).map(k=>({k,all:ra[k],top:rt[k]})).filter(x=>x.top>=.3&&x.top>=x.all*1.5).sort((x,y)=>y.top/Math.max(.01,y.all)-x.top/Math.max(.01,x.all))[0];
+if(b)c.push({key:'title:'+b.k,score:50,title:`Use titles that ${b.k}`,benefit:'Repeat a structure your best videos share',reason:`${Math.round(b.top*100)}% of your top-quarter videos ${b.k} vs ${Math.round(b.all*100)}% overall`,evidence:tq.filter(v=>FE[b.k](v.title)).slice(0,3).map(v=>`“${v.title}” (${fmtN(v.views)} views)`),action:'Write your next five titles with this structure and track their CTR.'})}
+return c.sort((x,y)=>y.score-x.score)}
+function roadRefresh(){const C=roadCands();let n=0;C.forEach((c,i)=>{let r=S.road.find(x=>x.key===c.key&&x.kind!='ai');if(r){r.reason=c.reason;r.evidence=c.evidence;r.score=c.score}else{S.road.push({id:uid(),kind:'data',status:'To do',priority:i<2?'High':i<4?'Medium':'Low',ts:Date.now(),...c});n++}});
+S.road=S.road.filter(r=>r.kind=='ai'||r.status!='To do'||C.some(c=>c.key===r.key));save();render();toast(n?`Added ${n} priorit${n>1?'ies':'y'} from your data`:C.length?'Updated from your latest data':'Not enough synced data yet. Sync accounts in Videos first.')}
+async function roadAI(){if(busy.rai)return;busy.rai=1;render();try{const a=AN(),t=await aiRun(`${kbContext()}\n\nOPEN PRIORITIES ALREADY ON MY ROADMAP:\n${S.road.filter(r=>r.status!='Done').map(r=>r.title).join('\n')||'none'}\n\nPropose up to 5 NEW growth priorities that are different from those. Reply with ONLY a JSON array. Each item: title, benefit (expected benefit, one sentence), reason, evidence (array of short strings quoting the measured items above, or ["hypothesis: no measured support"]), action (one concrete step). No prose, no code fences.`,3000),L=jparse(t);let n=0;
+for(const x of L){const ti=String(x.title||'').trim();if(!ti||S.road.some(r=>r.title.toLowerCase()==ti.toLowerCase()))continue;S.road.push({id:uid(),kind:'ai',key:'ai:'+ti,status:'To do',priority:'Medium',score:40,ts:Date.now(),title:ti,benefit:String(x.benefit||''),reason:String(x.reason||''),evidence:(Array.isArray(x.evidence)?x.evidence:[]).map(String),action:String(x.action||'')});logAI('roadmap',ti,x.reason);n++}
+save();toast(n?`Added ${n} AI hypothes${n>1?'es':'is'}`:'Nothing new')}catch(e){toast(em(e))}busy.rai=0;render()}
+function roadCard(r,i){const sel=(n,L)=>`<select name=${n}>${L.map(x=>`<option ${x==r[n]?'selected':''}>${x}</option>`).join('')}</select>`;
+return `<div class="card rm ${r.status=='Done'?'done':''}" data-key=road data-id=${r.id}><button class=x data-del>×</button><div class=rmh><span class=rn>${i!=null?i+1:'✓'}</span><input name=title value="${esc(r.title)}"><span class="bd2 ${r.kind=='ai'?'hy':'dt'}">${r.kind=='ai'?'Hypothesis (AI)':'From your data'}</span></div><div class=rmg><label>Priority${sel('priority',['High','Medium','Low'])}</label><label>Status${sel('status',['To do','In progress','Done'])}</label></div><div class=rmx><b>Expected benefit</b> <small>estimate</small><textarea name=benefit>${esc(r.benefit)}</textarea><b>Reason</b><textarea name=reason>${esc(r.reason)}</textarea><b>Supporting analytics</b><ul>${(r.evidence||[]).map(e=>`<li>${esc(e)}</li>`).join('')||'<li>None recorded</li>'}</ul><b>Suggested action</b><textarea name=action>${esc(r.action)}</textarea></div></div>`}
+function roadView(){const R={High:0,Medium:1,Low:2},open=S.road.filter(r=>r.status!='Done').sort((x,y)=>R[x.priority]-R[y.priority]||(y.score||0)-(x.score||0)),done=S.road.filter(r=>r.status=='Done');
+return `<div class=tool><button class=b data-rfresh>Refresh from my data</button><button class="b g" data-rai>${busy.rai?'Thinking…':'Ask AI for more ideas'}</button><small class=mu>Priorities from your data are calculated. AI ideas are labeled hypotheses and never mixed in as facts.</small></div>
+<div class=panel style="margin-bottom:14px"><b>Your current growth priorities</b><small class=mu> top 5 of ${open.length}</small></div>${open.slice(0,5).map((r,i)=>roadCard(r,i)).join('')||'<div class=note>Press “Refresh from my data” after syncing your accounts.</div>'}${open.length>5?`<details class=panel><summary>${open.length-5} more</summary>${open.slice(5).map(r=>roadCard(r,null)).join('')}</details>`:''}${done.length?`<details class=panel style="margin-top:12px"><summary>Completed (${done.length})</summary>${done.map(r=>roadCard(r,null)).join('')}</details>`:''}`}
+
+/* ---------- daily briefing ---------- */
+function briefData(){const a=AN(),T=ymd(new Date()),w0=ymd(addD(new Date(),-6)),P=[],O=[],Y=[];
+const fl=S.fol.map(f=>({f,d:folDelta(f)}));fl.forEach(x=>P.push(x.d!=null?`${x.f.plat}: ${sgn(x.d)} followers this week (${(+x.f.count||0).toLocaleString()} total)`:`${x.f.plat}: ${(+x.f.count||0).toLocaleString()} followers`));
+const pv={};a.W.forEach(v=>{const k=(SRC[v.src||'manual']||SRC.manual)[0];pv[k]=(pv[k]||0)+(+v.views||0)});Object.entries(pv).forEach(([k,n])=>P.push(`${k}: ${fmtN(n)} views on content published this week`));
+if(a.ctr!=null)P.push(`Average YouTube CTR ${a.ctr.toFixed(1)}%`);if(!P.length)P.push('Add follower counts and sync your accounts to fill this in');
+const sh=sharedTopics(14),fv=fastVids();if(sh.length)O.push(`${sh.length} topic${sh.length>1?'s':''} covered by several tracked creators: ${sh.slice(0,3).map(x=>'“'+x.g+'”').join(', ')}`);if(fv.length)O.push(`${fv.length} competitor video${fv.length>1?'s':''} beating their channel’s typical views`);
+const m=med(a.vv.map(v=>+v.views)),out=a.vv.filter(v=>v.date>=ymd(addD(new Date(),-30))&&m&&v.views>=m*2.5);if(out.length)O.push(`${out.length} of your recent video${out.length>1?'s':''} well above your typical views: “${out[0].title}”`);if(!O.length)O.push(S.chans.some(c=>c.scan)?'No standout opportunities in the latest scan':'Scan competitors to find opportunities');
+S.road.filter(r=>r.status!='Done').sort((x,y)=>({High:0,Medium:1,Low:2}[x.priority]-{High:0,Medium:1,Low:2}[y.priority]))
+.slice(0,3).forEach(r=>Y.push(r.title));const od=S.tasks.filter(t=>!t.done&&t.due&&t.due<T).length,td=S.tasks.filter(t=>!t.done&&t.due===T).length;if(od||td)Y.push(`${td} task${td==1?'':'s'} due today${od?`, ${od} overdue`:''}`);
+const rr=routinesToday(T,new Date()).filter(r=>!r.done);if(rr.length)Y.push(`${rr.length} routine${rr.length>1?'s':''} still open today`);if(!Y.length)Y.push('Nothing open. Add priorities in Roadmap.');
+return{P,O,Y}}
+function briefView(){const b=briefData(),d=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}),sec=(h,L,go)=>`<div class=panel><b class=bh>${h}</b><ul>${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${go?`<button class="b g" data-nav-tab="${go}">Open</button>`:''}</div>`;
+return `<div class=briefhd>${LOGO}<div><b>DEEPLOOK · DAILY INTELLIGENCE</b><small>${d}</small></div><span style="flex:1"></span><label class=mu style="font-size:12px"><input type=checkbox id=bo ${S.set.briefOpen!==false?'checked':''}> Open with briefing each day</label></div><div class=bgrid>${sec('Channel performance',b.P,'Analytics')}${sec('Content opportunities',b.O,'Competitors')}${sec('Your priorities',b.Y,'Roadmap')}</div><div class=tool style="margin-top:12px"><button class="b g" data-brai>${busy.brai?'Writing…':'AI summary of today'}</button><small class=mu>Optional. The lists above are calculated from your data.</small></div>${S.set.briefAI?`<div class="panel rs ai"><b>AI summary <span class="bd2">interpretation, not data</span></b><div>${esc(S.set.briefAI.text).replace(/\n/g,'<br>')}</div></div>`:''}`}
+
+/* ---------- knowledge base view ---------- */
+function kbView(){const a=AN(),cv=compVids(),tile=(n,l)=>`<div class=kpi><div class=kv>${n}</div><div class=kl>${l}</div></div>`;
+return `<div class=note>Everything below is what every AI worker can read (Ideas, Outliers, Patterns, Ask AI, Roadmap). Measured data and your own notes are kept apart from AI suggestions.</div><div class=kpis>${tile(a.vv.length,'Videos with analytics')}${tile(a.top.slice(0,10).length,'Successful titles')}${tile(S.thumbs.length,'Thumbnail references')}${tile(cv.length,'Competitor videos scanned')}${tile(a.top.filter(isSF).length,'Short-form items')}${tile(S.fb.length,'Audience feedback')}${tile(S.exps.length,'Experiments')}${tile(S.ailog.length,'AI recommendations')}</div>
+<div class=panel style="margin-bottom:14px"><b>Preferred content formats</b> <small class=mu>written by you</small><textarea id=fmt placeholder="e.g. 10 to 15 minute first-playthroughs, no commentary breaks, Shorts cut from the scariest moment" style="margin-top:8px;min-height:80px">${esc(S.set.formats||'')}</textarea></div>
+<div class=panel style="margin-bottom:14px"><b>Audience feedback</b> <small class=mu>comments or requests worth remembering</small><div style="margin-top:8px">${cards('fb',[['text','Feedback or request'],['src','Where from (video, platform)']])}</div></div>
+<div class=panel style="margin-bottom:14px"><b>Experiments</b> <small class=mu>record what you changed and what the numbers showed</small><div style="margin-top:8px">${cards('exps',[['title','Experiment'],['hyp','Hypothesis','area'],['result','Result (measured)','area'],['status','','sel',['Running','Done','Dropped']]])}</div></div>
+<div class=panel style="margin-bottom:14px"><b>Previous AI recommendations</b> <small class=mu>hypotheses, not data</small>${S.ailog.map(x=>`<div class=nowrow><span style=flex:1><b>${esc(x.title)}</b> <small>${esc(x.kind)} · ${new Date(x.ts).toLocaleDateString()}</small></span><button class=x data-delai=${x.id}>×</button></div>`).join('')||'<p class=mu>Nothing yet.</p>'}</div>
+<details class=panel><summary>Preview what the AI receives</summary><pre class=kbp>${esc(kbContext(''))}</pre></details>`}
+
+/* ---------- wiring ---------- */
+BOTS['Title Coach']='You are a YouTube title coach. The user gives a game or topic and optionally a thumbnail concept. Using the knowledge base below, write 8 titles grouped by structure. After each title add one line naming the measured item that supports it (a top video, a competitor video, a title structure) or say "hypothesis". Prefer structures that appear in the creator\'s own top videos. Be direct about weak ideas.';
+tabsOf('ideation',['Analytics','Briefing','Roadmap','Competitors','Knowledge','Board','Ideas','Outliers','Patterns','Ask AI']);
+PAGES.ideation=t=>({Analytics:analyticsView,Briefing:briefView,Roadmap:roadView,Competitors:compView,Knowledge:kbView,Board:boardView,Ideas:ideasView,Outliers:outView,Patterns:patView,'Ask AI':aiView}[t]||analyticsView)();
+const pk0=PAGES.packaging;PAGES.packaging=t=>{const h=pk0(t);if(t!='Thumbnails')return h;const w=S.set.thumbW||250;return h.replace('<label class=dz id=dz>',`<div class=tool>Thumbnail size <input type=range id=thw min=120 max=640 step=10 value=${w}><small id=thwl>${w}px</small></div><label class=dz id=dz>`).replace('<div class=grid>',`<div class=grid style="grid-template-columns:repeat(auto-fill,minmax(${w}px,1fr))">`)};
+document.addEventListener('click',e=>{const t=e.target,h=a=>t.closest&&t.closest('['+a+']'),v=a=>h(a).getAttribute(a);
+if(h('data-fref'))folRefresh();
+else if(h('data-cscan'))cscan();
+else if(h('data-cadd')){const n=v('data-cadd');S.chans.unshift({id:uid(),title:n,handle:'@'+n,notes:''});save();render()}
+else if(h('data-cai')){if(busy.cai)return;busy.cai=1;render();const r=weeklyReport();aiRun(`${kbContext()}\n\nWEEKLY COMPETITOR DATA (measured):\n${r.sec.map(s=>s.h+':\n'+s.items.join('\n')).join('\n\n')}\n\nWrite a short weekly competitor briefing (under 180 words): what changed, what it might mean for me, and 3 suggested actions. Mark every suggestion as a hypothesis and mention the measured item behind it.`,1200).then(x=>{S.set.compAI={ts:Date.now(),text:x};logAI('report','Competitor write-up',x);save()}).catch(x=>toast(em(x))).finally(()=>{busy.cai=0;render()})}
+else if(h('data-rfresh'))roadRefresh();
+else if(h('data-rai'))roadAI();
+else if(h('data-brai')){if(busy.brai)return;busy.brai=1;render();const b=briefData();aiRun(`${kbContext()}\n\nTODAY'S BRIEFING DATA (measured):\nPerformance:\n${b.P.join('\n')}\nOpportunities:\n${b.O.join('\n')}\nPriorities:\n${b.Y.join('\n')}\n\nWrite a 4 to 6 line morning summary: what matters most today and why. Label any suggestion as a hypothesis.`,900).then(x=>{S.set.briefAI={ts:Date.now(),text:x};logAI('briefing','Daily summary',x);save()}).catch(x=>toast(em(x))).finally(()=>{busy.brai=0;render()})}
+else if(h('data-delai')){S.ailog=S.ailog.filter(x=>x.id!==v('data-delai'));save();render()}
+else if(h('data-nav-tab')){S.tab.ideation=v('data-nav-tab');save();render()}});
+document.addEventListener('submit',e=>{const f=e.target,fd=new FormData(f);
+if(f.id=='cf'){const ti=String(fd.get('title')).trim(),hd=String(fd.get('handle')).trim();if(!ti&&!hd)return;S.chans.unshift({id:uid(),title:ti||hd.replace(/^@/,''),handle:hd,notes:''});save();render()}
+else if(f.dataset.key=='fol'){snap();save()}});
+document.addEventListener('change',e=>{const t=e.target,c=t.closest&&t.closest('.card');
+if(c&&c.dataset.key=='fol'&&t.name=='count'){const f=S.fol.find(z=>z.id===c.dataset.id);if(f){f.count=+t.value||0;f.auto=false;snap();save();render()}}
+else if(c&&c.dataset.key=='chans'&&t.name=='handle'){const f=S.chans.find(z=>z.id===c.dataset.id);if(f){delete f.cid;save()}}
+else if(t.id=='fmt'){S.set.formats=t.value;save()}
+else if(t.id=='bo'){S.set.briefOpen=t.checked;save()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id=='thw'){S.set.thumbW=+t.value;$('#thwl').textContent=t.value+'px';const g=$('.grid');if(g)g.style.gridTemplateColumns=`repeat(auto-fill,minmax(${t.value}px,1fr))`;save()}});
+if(S.fol.length)snap();
+if(S.set.briefOpen!==false&&S.set.lastBrief!==ymd(new Date())){S.nav='ideation';S.tab.ideation='Briefing';S.set.lastBrief=ymd(new Date());save()}
+
+const ideaCtx=()=>ideaCtx0()+'\n\n'+kbContext(),patCtx=()=>patCtx0()+'\n\n'+kbContext();
+
+theme();render();if(window.api&&S.set.gcal)gSync();
+</script></body></html>

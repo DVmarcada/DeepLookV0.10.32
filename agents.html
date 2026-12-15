@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DeepLook Studio: agents</title>
+<style>:root{--bg:#0b0e13;--p:#141922;--t:#e8ecf3;--m:#8b95a7;--ac:#4c8dff;--ok:#3ecf8e;--bad:#ff6b6b;--w:#f5b942}
+@media(prefers-color-scheme:light){:root{--bg:#f4f6fa;--p:#fff;--t:#161b24;--m:#5b6678}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:15px system-ui,sans-serif;padding:16px;max-width:980px;margin:auto}
+h1{font-size:20px}a{color:var(--ac)}.p{background:var(--p);border-radius:10px;padding:14px;margin:12px 0}
+input[type=text]{width:100%;padding:10px;border-radius:8px;border:1px solid #2a3342;background:transparent;color:var(--t)}
+button{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:10px 16px;cursor:pointer;font-weight:600}button:disabled{opacity:.5}
+label{margin-right:14px;color:var(--m)}.ev{border-left:3px solid var(--m);padding:6px 10px;margin:6px 0;background:var(--p);border-radius:0 8px 8px 0;font-size:13px}
+.b{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:700;margin-right:6px;background:#2a3342;color:#fff}
+.researcher{border-color:#4c8dff}.writer{border-color:#a78bfa}.critic{border-color:#f5b942}.publisher{border-color:#3ecf8e}.controller{border-color:#8b95a7}
+.bad{color:var(--bad)}.good{color:var(--ok)}pre{white-space:pre-wrap;margin:4px 0 0;color:var(--m);font-size:12px;overflow-wrap:anywhere}</style></head><body>
+<h1>DeepLook Studio <span style="color:var(--m);font-weight:400">multi-agent loop</span> · <a href="/">back to DeepLook</a></h1>
+<div class="p"><input id="t" type="text" placeholder="Niche or video topic, e.g. indie horror games" maxlength="300">
+<p><label><input type="checkbox" id="c"> Calendar</label><label><input type="checkbox" id="n"> Notion</label><label><input type="checkbox" id="e"> Email</label></p>
+<button id="go">Run agents</button> <button id="dl" disabled>Download log (JSON)</button> <span id="st" style="color:var(--m);margin-left:8px"></span></div>
+<div id="res" class="p" hidden></div><div id="log"></div>
+<script>
+let S=null;const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function rpc(m,a){let pw=localStorage.getItem('dlpw')||'';for(let t=0;t<2;t++){if(!pw){pw=prompt('DeepLook password')||'';if(!pw)throw new Error('Password needed')}
+ const r=await fetch('/api/rpc',{method:'POST',headers:{'content-type':'application/json','x-app-password':pw},body:JSON.stringify({m,a})});
+ if(r.status==401){localStorage.removeItem('dlpw');pw='';continue}if(r.status==504)throw new Error('Server timed out on this step');
+ const j=await r.json().catch(()=>({error:'Server error '+r.status}));if(j.error)throw new Error(j.error);localStorage.setItem('dlpw',pw);return j.result}throw new Error('Wrong password')}
+function show(e){const d=document.createElement('div');d.className='ev '+e.agent;const bad=e.type=='error'||e.type=='api_error'||e.type=='invalid_output'||e.ok===false;
+ const {n,t,type,agent,...rest}=e;d.innerHTML=`<span class=b>${esc(agent)}</span><b class="${bad?'bad':''}">#${n} ${esc(type)}</b>${e.to?` → <b>${esc(e.to)}</b>`:''}${e.tool?` · ${esc(e.tool)} ${e.ok?'<span class=good>ok</span>':e.skipped?'skipped':'<span class=bad>failed</span>'}`:''}<pre>${esc(JSON.stringify(rest,null,1))}</pre>`;$('log').appendChild(d)}
+$('go').onclick=async()=>{$('log').innerHTML='';$('res').hidden=true;S=null;$('go').disabled=true;$('dl').disabled=true;
+ try{let r=await rpc('agent:step',[{input:{topic:$('t').value,actions:{calendar:$('c').checked,notion:$('n').checked,email:$('e').checked}}}]);S=r.state;r.events.forEach(show);
+  while(!r.done){$('st').textContent='Round '+(S.round||1)+' · '+S.phase+'…';r=await rpc('agent:step',[{state:S}]);S=r.state;r.events.forEach(show)}
+  $('st').textContent='Finished: '+S.status+(S.stop?' ('+S.stop+')':'');const d=S.best&&S.best.draft;
+  if(d){$('res').hidden=false;$('res').innerHTML=`<b>${esc(d.title)}</b> <span style="color:var(--m)">score ${S.best.score}/10 after ${S.round} round(s)</span><p><b>Thumbnail:</b> ${esc(d.thumbnail)}<br><b>Hook:</b> ${esc(d.hook)}</p><ol>${(d.outline||[]).map(x=>'<li>'+esc(x)+'</li>').join('')}</ol><b>CTA:</b> ${esc(d.cta)}`}
+ }catch(x){$('st').textContent='Error: '+x.message;$('st').className='bad'}
+ $('go').disabled=false;$('dl').disabled=!S};
+$('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({run:S.id,topic:S.topic,status:S.status,stop:S.stop,scores:S.scores,log:S.log},null,2)],{type:'application/json'}));a.download='deeplook-run-'+S.id+'.json';a.click()};
+</script></body></html>

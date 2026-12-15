@@ -1,0 +1,58 @@
+{
+  "generated": "2026-12-15T07:52:16.945Z",
+  "llm": "MOCK (scripted)",
+  "passed": 10,
+  "total": 10,
+  "tests": [
+    {
+      "name": "normal task: revise once then pass",
+      "pass": true,
+      "detail": "status=success rounds=2 scores=5,9 artifacts=calendar,notion,email"
+    },
+    {
+      "name": "invalid input: empty / too long topic rejected before any LLM call",
+      "pass": true,
+      "detail": "Topic must be 3 to 300 characters."
+    },
+    {
+      "name": "loop termination: critic never satisfied stops at max rounds",
+      "pass": true,
+      "detail": "stop=max_rounds rounds=3"
+    },
+    {
+      "name": "loop termination: stalled scores stop early (no improvement)",
+      "pass": true,
+      "detail": "stop=no_improvement rounds=2"
+    },
+    {
+      "name": "tool failure: all research tools fail, run still completes and flags it",
+      "pass": true,
+      "detail": "status=success empty=true"
+    },
+    {
+      "name": "tool failure: publisher tool fails, others still run",
+      "pass": true,
+      "detail": "artifacts=email"
+    },
+    {
+      "name": "API failure: one LLM error is retried and recovers",
+      "pass": true,
+      "detail": "status=success"
+    },
+    {
+      "name": "invalid model output: malformed JSON twice fails the run cleanly",
+      "pass": true,
+      "detail": "status=failed stop=agent_error"
+    },
+    {
+      "name": "recovery: Writer breaks after a good draft, best draft is still published",
+      "pass": true,
+      "detail": "status=success_limited stop=agent_error"
+    },
+    {
+      "name": "log hygiene: secrets are redacted",
+      "pass": true,
+      "detail": "key=[REDACTED] [REDACTED]"
+    }
+  ]
+}
