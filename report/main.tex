@@ -1,0 +1,86 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,graphicx,booktabs,tabularx,array,enumitem,float}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue]{hyperref}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\title{DeepLook: An Agentic Web App for Creator Workflows}
+\author{Armaan S. \and Daryan V. \and Victor O. \and Farbah N.\\TECH*3500*01}
+\date{December 17, 2026}
+\begin{document}\maketitle
+\begin{center}\textbf{Live app:} \url{https://deeplookv01032vercel.vercel.app/}\\
+\textbf{Repository:} \url{https://github.com/DVmarcada/DeepLookV0.10.32}\end{center}
+\begin{abstract}
+DeepLook is a JavaScript creator dashboard for channels, ideas, schedules, and research. This project iteration adds an observable multi-agent content workflow and browser-native text-to-speech controls across the app's AI sections. Researcher, Writer, and Critic agents collaborate through a bounded feedback loop. Research tools search the web and public competitor data; the Writer drafts a content package; the Critic scores it and requests revisions. The controller stops on a quality threshold, round limit, stalled score, or call/time budget. Optional tools publish to Calendar, Notion, or email when configured. The included offline suite passed 10 of 10 scenarios. This paper distinguishes those mock-backed results from live service testing, which is not documented by the supplied artifacts.
+\end{abstract}
+\textbf{Keywords:} agentic systems, multi-agent collaboration, JavaScript, text-to-speech, auditability
+\section{Introduction}
+The midterm dashboard centered on creator planning and AI chat. Project 2 adds agent handoffs, tool use, feedback and revision, stopping and recovery rules, and speech playback. The CHAINS paper emphasizes inspectable stages, artifacts, verification, and human involvement \cite{chains}. DeepLook applies this principle at a smaller scale: agent events, tool outcomes, critiques, scores, and stop reasons are visible and downloadable as JSON.
+\section{System Design and Implementation}
+\subsection{Architecture}
+The frontend is a JavaScript web application served by Vercel. The creator dashboard and chat are in \texttt{index.html}; \texttt{agents.html} presents agent runs and traces. Node.js serverless functions under \texttt{/api} handle model and connector calls. The RPC endpoint checks an app password. Provider credentials are read from server environment variables. The implementation is JavaScript; it does not use the earlier proposal's Python, FastAPI, or LangGraph design.
+\subsection{Agentic workflow}
+Each \texttt{agent:step} call advances one state-machine step, and the browser requests steps until completion.
+\begin{enumerate}[leftmargin=*]
+\item Researcher plans up to three search queries and two optional competitor handles.
+\item Research tools perform web search and competitor scans. Failures are logged; when all research fails, the run continues with assumptions flagged.
+\item Writer produces a title, thumbnail concept, hook, outline, call to action, and evidence list.
+\item Critic scores hook, title, thumbnail, grounding, and originality, then returns issues and fixes.
+\item Controller accepts a score of at least 8/10 or requests revision. It retains the best draft and stops after three rounds, a stalled score, the LLM call budget, or the wall-clock limit.
+\item Publisher optionally calls configured Calendar, Notion, and email tools. A failed action is logged and skipped while other actions can continue.
+\end{enumerate}
+The trace includes starts, handoffs, tool calls and results, outputs, decisions, retries, recovery, and termination. Secrets are redacted from logs. Agent output is returned to the user even when the best draft does not pass the score threshold; this is represented as a limited-success outcome.
+\subsection{AI-section text-to-speech}
+Completed AI content receives a \textbf{Read aloud} button throughout the web app: Ask AI chat replies, generated idea/outlier/pattern cards, AI-generated Roadmap items, the AI Daily Briefing summary, the AI competitor write-up, and the final draft and model output events in the agent-run view. The browser SpeechSynthesis API reads the selected text using the browser language setting. Starting another item cancels current speech; clearing chat stops speech. Playback runs locally in the browser, adds no provider key, and sends no audio to the backend. Voice availability and quality depend on browser and operating system.
+\section{Deployment and Reproduction}
+The supplied app URL is \url{https://deeplookv01032vercel.vercel.app/}; the supplied repository is \url{https://github.com/DVmarcada/DeepLookV0.10.32}. Source is in \texttt{deeplook-web/deeplook-web}. It requires Node.js 20 or newer and declares no npm dependencies. Set \texttt{APP\_PASSWORD}, \texttt{AI\_PROVIDER}, and \texttt{AI\_KEY} in Vercel; model and URL are optional. Optional Google, Notion, email, and social integrations are documented in \texttt{.env.example} and \texttt{SETUP.md}. Redeploy after changing environment variables. Local static preview requires an HTTP server; serverless agent features require the Vercel functions and valid credentials.
+\section{Evaluation}
+We ran \texttt{node tests/run.js} locally against the included offline mocks. Table~\ref{tab:eval} reports the observed results.
+\begin{table}[H]\centering\small\caption{Executed offline scenarios}\label{tab:eval}
+\begin{tabularx}{\linewidth}{p{0.27\linewidth}Y}\toprule
+Scenario&Observed result\\\midrule
+Normal task&Draft revised once; scores 5 then 9; mock publisher actions completed.\\
+Invalid topic&Empty and overlong topics rejected before model call.\\
+Loop termination&Never-pass stopped at round 3; stalled scores stopped at round 2.\\
+Search failure&Run completed and marked research empty.\\
+Publisher failure&Failed action skipped; another action completed.\\
+Model API error&Transient error retried and recovered.\\
+Malformed output&Repeated invalid JSON failed cleanly.\\
+Recovery&Best draft retained after Writer error.\\
+Log hygiene&Test secrets redacted.\\\midrule
+Total&10/10 scenarios passed.\\\bottomrule
+\end{tabularx}\end{table}
+These tests support offline state-machine and recovery behavior only. They do not establish live API uptime or production connector success. No matched midterm/final timing study, controlled quality comparison, or post-change live test log was supplied; therefore this report makes no measured fivefold improvement claim. Functional improvement is supported by the added three-agent revision workflow, tool adapters, trace, and speech playback. A deployed revision cycle and real connector outcomes still need to be recorded for the class demonstration.
+\section{Comparison and Limitations}
+The earlier dashboard materials describe a mostly manual creator workspace with AI chat. Current source includes specialized agents, structured handoffs, critique and revision, stop/recovery rules, and JSON traces. Speech playback provides device-native reading of chat responses. The supplied screenshots are dated November 18--19, 2026; they predate this code change and cannot verify the current speech buttons or deployment.
+Limits include model and tool dependence, variable search quality, client-held state between step requests, browser-dependent voices, and mock-based tests. Optional integrations may be unconfigured and then skipped. No authenticated Vercel deployment was performed while preparing this local package. Future evaluation should capture live traces, latency, connector outcomes, and a controlled midterm baseline.
+\section{Team Contributions}
+The supplied team names are Armaan S., Daryan V., Victor O., and Farbah N. Project files do not provide a trustworthy person-by-person task history. The shared contribution statement is that all four members collaborated across project design, implementation, troubleshooting, and preparation. This avoids assigning unsupported individual ownership. Add individual task details if required by the instructor.
+\section{AI Use Disclosure}
+Configured language models support research planning, drafting, critique, and chat. Generative AI also assisted with this code iteration and report. Team members are responsible for reviewing generated text, sources, outputs, and claims before submission or external publishing.
+\section{Conclusion}
+DeepLook combines a creator dashboard, a three-agent content loop, optional publishing tools, event traces, and browser-native read-aloud controls. Offline tests substantiate the recorded workflow behavior; live deployment, accessibility impact, and fivefold performance improvement require separately captured evidence.
+\begin{thebibliography}{9}
+\bibitem{chains} W. Villalobos, Y. Kumar, J. Marchena, J. J. Li, and D. Kruger, \emph{Collaborative Human-AI ageNt Swarm for Conducting Scientific Research}, ICDS 2026, pp. 8--15, May 2026. \url{https://www.thinkmind.org/library/ICDS/ICDS_2026/icds_2026_1_30_10034.html}
+\bibitem{speech} MDN Web Docs, \emph{SpeechSynthesis}, Mozilla, accessed Dec. 17, 2026. \url{https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesis}
+\end{thebibliography}
+\appendix
+\section{Supplied Project Screenshots}
+These 14 images were supplied with the project materials. They document earlier dashboard artifacts, not the new speech feature or a post-edit deployment.
+\begin{figure}[H]\centering\includegraphics[width=0.94\linewidth,height=0.72\textheight,keepaspectratio]{screenshots/Screenshot_2026-11-18_231728.png}\caption{Supplied project screenshot 1.}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.94\linewidth,height=0.72\textheight,keepaspectratio]{screenshots/Screenshot_2026-11-18_231740.png}\caption{Supplied project screenshot 2.}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.94\linewidth,height=0.72\textheight,keepaspectratio]{screenshots/Screenshot_2026-11-18_231804.png}\caption{Supplied project screenshot 3.}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.94\linewidth,height=0.72\textheight,keepaspectratio]{screenshots/Screenshot_2026-11-18_231835.png}\caption{Supplied project screenshot 4.}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.94\linewidth,height=0.72\textheight,keepaspectratio]{screenshots/Screenshot_2026-11-18_231956.png}\caption{Supplied project screenshot 5.}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.94\linewidth,height=0.72\textheight,keepaspectratio]{screenshots/Screenshot_2026-11-18_232004.png}\caption{Supplied project screenshot 6.}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.94\linewidth,height=0.72\textheight,keepaspectratio]{screenshots/Screenshot_2026-11-18_232025.png}\caption{Supplied project screenshot 7.}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.94\linewidth,height=0.72\textheight,keepaspectratio]{screenshots/Screenshot_2026-11-18_232048.png}\caption{Supplied project screenshot 8.}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.94\linewidth,height=0.72\textheight,keepaspectratio]{screenshots/Screenshot_2026-11-18_232111.png}\caption{Supplied project screenshot 9.}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.94\linewidth,height=0.72\textheight,keepaspectratio]{screenshots/Screenshot_2026-11-18_232216.png}\caption{Supplied project screenshot 10.}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.94\linewidth,height=0.72\textheight,keepaspectratio]{screenshots/Screenshot_2026-11-18_232230.png}\caption{Supplied project screenshot 11.}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.94\linewidth,height=0.72\textheight,keepaspectratio]{screenshots/Screenshot_2026-11-18_232400.png}\caption{Supplied project screenshot 12.}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.94\linewidth,height=0.72\textheight,keepaspectratio]{screenshots/Screenshot_2026-11-18_232435.png}\caption{Supplied project screenshot 13.}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.94\linewidth,height=0.72\textheight,keepaspectratio]{screenshots/Screenshot_2026-11-19_015236.png}\caption{Supplied project screenshot 14.}\end{figure}
+\end{document}
+

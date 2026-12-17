@@ -24,3 +24,6 @@ Researcher -> Writer <-> Critic loop, then Publisher (Calendar, Notion, email). 
 Stop rules: score >= 8, 3 rounds max, stop if the score stalls, 14 LLM-call budget, 10 minute wall clock. Failed tools are skipped; the best draft is always kept.
 Notion: create an integration, share a database with it, set NOTION_TOKEN and NOTION_DATABASE_ID. Email: Resend key; the sandbox sender only delivers to your own Resend account email.
 Use Gemini (free) while testing. Never commit .env or real keys.
+
+## AI section text-to-speech
+Completed AI output in the Ask AI chat, generated idea/outlier/pattern cards, AI Roadmap entries, Daily Briefing summary, competitor write-up, and the agent-run draft/output trace has a **Read aloud** control. Speech uses the browser's built-in SpeechSynthesis API and needs no additional environment variable or API key. Playback stays in the browser. Starting another reply stops the current playback; Clear chat stops it. Voice availability varies by browser and operating system.

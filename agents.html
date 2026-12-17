@@ -16,17 +16,20 @@ label{margin-right:14px;color:var(--m)}.ev{border-left:3px solid var(--m);paddin
 <div id="res" class="p" hidden></div><div id="log"></div>
 <script>
 let S=null;const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const speakBtn=t=>`<button class="b" type=button data-speak-text="${esc(t)}">🔊 Read aloud</button>`;
+function speakReply(t){if(!('speechSynthesis'in window)||!('SpeechSynthesisUtterance'in window)){alert('Text-to-speech is not supported in this browser');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=navigator.language||'en-US';speechSynthesis.speak(u)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-speak-text]');if(b)speakReply(b.dataset.speakText||'')});
 async function rpc(m,a){let pw=localStorage.getItem('dlpw')||'';for(let t=0;t<2;t++){if(!pw){pw=prompt('DeepLook password')||'';if(!pw)throw new Error('Password needed')}
  const r=await fetch('/api/rpc',{method:'POST',headers:{'content-type':'application/json','x-app-password':pw},body:JSON.stringify({m,a})});
  if(r.status==401){localStorage.removeItem('dlpw');pw='';continue}if(r.status==504)throw new Error('Server timed out on this step');
  const j=await r.json().catch(()=>({error:'Server error '+r.status}));if(j.error)throw new Error(j.error);localStorage.setItem('dlpw',pw);return j.result}throw new Error('Wrong password')}
 function show(e){const d=document.createElement('div');d.className='ev '+e.agent;const bad=e.type=='error'||e.type=='api_error'||e.type=='invalid_output'||e.ok===false;
- const {n,t,type,agent,...rest}=e;d.innerHTML=`<span class=b>${esc(agent)}</span><b class="${bad?'bad':''}">#${n} ${esc(type)}</b>${e.to?` → <b>${esc(e.to)}</b>`:''}${e.tool?` · ${esc(e.tool)} ${e.ok?'<span class=good>ok</span>':e.skipped?'skipped':'<span class=bad>failed</span>'}`:''}<pre>${esc(JSON.stringify(rest,null,1))}</pre>`;$('log').appendChild(d)}
+ const {n,t,type,agent,...rest}=e,spoken=e.type=='output'?JSON.stringify(e.out):'';d.innerHTML=`<span class=b>${esc(agent)}</span><b class="${bad?'bad':''}">#${n} ${esc(type)}</b>${e.to?` → <b>${esc(e.to)}</b>`:''}${e.tool?` · ${esc(e.tool)} ${e.ok?'<span class=good>ok</span>':e.skipped?'skipped':'<span class=bad>failed</span>'}`:''}${spoken?speakBtn(spoken):''}<pre>${esc(JSON.stringify(rest,null,1))}</pre>`;$('log').appendChild(d)}
 $('go').onclick=async()=>{$('log').innerHTML='';$('res').hidden=true;S=null;$('go').disabled=true;$('dl').disabled=true;
  try{let r=await rpc('agent:step',[{input:{topic:$('t').value,actions:{calendar:$('c').checked,notion:$('n').checked,email:$('e').checked}}}]);S=r.state;r.events.forEach(show);
   while(!r.done){$('st').textContent='Round '+(S.round||1)+' · '+S.phase+'…';r=await rpc('agent:step',[{state:S}]);S=r.state;r.events.forEach(show)}
   $('st').textContent='Finished: '+S.status+(S.stop?' ('+S.stop+')':'');const d=S.best&&S.best.draft;
-  if(d){$('res').hidden=false;$('res').innerHTML=`<b>${esc(d.title)}</b> <span style="color:var(--m)">score ${S.best.score}/10 after ${S.round} round(s)</span><p><b>Thumbnail:</b> ${esc(d.thumbnail)}<br><b>Hook:</b> ${esc(d.hook)}</p><ol>${(d.outline||[]).map(x=>'<li>'+esc(x)+'</li>').join('')}</ol><b>CTA:</b> ${esc(d.cta)}`}
+  if(d){$('res').hidden=false;const spoken=[d.title,'Thumbnail: '+d.thumbnail,'Hook: '+d.hook,...(d.outline||[]),'Call to action: '+d.cta].filter(Boolean).join('. ');$('res').innerHTML=`<b>${esc(d.title)}</b> <span style="color:var(--m)">score ${S.best.score}/10 after ${S.round} round(s)</span> ${speakBtn(spoken)}<p><b>Thumbnail:</b> ${esc(d.thumbnail)}<br><b>Hook:</b> ${esc(d.hook)}</p><ol>${(d.outline||[]).map(x=>'<li>'+esc(x)+'</li>').join('')}</ol><b>CTA:</b> ${esc(d.cta)}`}
  }catch(x){$('st').textContent='Error: '+x.message;$('st').className='bad'}
  $('go').disabled=false;$('dl').disabled=!S};
 $('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({run:S.id,topic:S.topic,status:S.status,stop:S.stop,scores:S.scores,log:S.log},null,2)],{type:'application/json'}));a.download='deeplook-run-'+S.id+'.json';a.click()};
